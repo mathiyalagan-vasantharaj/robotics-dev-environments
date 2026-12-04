@@ -1,7 +1,7 @@
 # Workstation layout: native vs. Docker
 
 Current decisions (2026-12-05) for the reference development machine: Ubuntu 22.04, RTX 4050 Laptop GPU (6 GB), NVIDIA driver 580.
-This document supersedes the Jazzy-centred plans in `architecture.md`, `docker-design.md` and `coexistence.md`.
+This is the single design document of the repository. The earlier Jazzy-centred design notes are in Git history (tag `v0.1.0`).
 
 ## Principles
 - **ROS 2 Humble is the only maintained ROS distribution**, and it runs in Docker. No ROS 2 is installed natively; Jazzy exists only as optional Dockerfiles.
@@ -49,3 +49,32 @@ python:3.11-slim-bookworm → robotics-python-base → robotics-mujoco → robot
 ros:humble → robotics-ros-humble-base → robotics-ros-humble-gazebo
 ubuntu:22.04 → robotics-gazebo-harmonic
 ```
+
+## Isolation from the legacy environments
+| Aspect | Legacy Humble containers | New `robotics-*` environments |
+|---|---|---|
+| Images / containers | `ros_adv_humble`, `ros_sim_humble*`, `slamn1-img`, … : never removed, renamed or rebuilt | `robotics-*`; containers are `--rm`, created per session |
+| `ROS_DOMAIN_ID` | 30, 31 | 43 with `ROS_LOCALHOST_ONLY=1` (Jazzy, optional: 42) |
+| Colcon output | `build/ install/ log/` | `build-humble/ install-humble/ log-humble/` (`COLCON_DEFAULTS_FILE`, `COLCON_LOG_PATH`) |
+| Gazebo | Classic 11 | Fortress (ROS), Harmonic (Python API) |
+
+Only the kernel, NVIDIA driver and Docker engine are shared. No script in this repository removes a container or image.
+
+## Build layout and reproducibility
+- Every image is built with the **repository root as build context** (`docker build -f <folder>/Dockerfile .`); shared files such as `scripts/env-check.sh` therefore exist once. `.dockerignore` keeps the context small and free of secrets.
+- Tags: `<main version>-<yyyymmdd>` plus a moving `latest` (`robotics-mujoco:3.17.0-20261205`). Results record the **image ID**, never `latest`.
+- Simulator versions are pinned (`MUJOCO_VERSION`, `PYBULLET_VERSION` build args; Gazebo by major series). Python dependencies have bounded ranges in `requirements.txt`; `requirements.lock` records the resolved set.
+- Each image writes what it contains to `/opt/robotics/manifest/` (`pip-freeze*.txt`, `dpkg.txt`).
+- Known limit: base images are referenced by tag and ROS/Gazebo apt packages are not snapshot-pinned, so a rebuild months later can pick up newer patch releases. The manifests show exactly what a given image holds.
+
+## Security rules
+1. Containers run as the host user (`dev`, host UID/GID), never as root and never `--privileged`; devices are added explicitly when real hardware is used.
+2. No credentials in build contexts or images (`.dockerignore`, `.gitignore`).
+3. Only project folders are mounted (`/workspace`), never `~` or `/dev`.
+4. X11 access is granted to your own user only: `scripts/x11-allow.sh` (`xhost +SI:localuser:$USER`).
+5. Images are not pushed to a registry.
+
+## GUI and GPU
+- GUI: run `scripts/x11-allow.sh` once per login session; the launcher and Compose pass `DISPLAY` and the X11 socket. Gazebo and RViz then render with Mesa (software/iGPU).
+- GPU inside containers needs the NVIDIA Container Toolkit (`sudo` install; not on the reference machine yet). Then add `--gpus all -e NVIDIA_DRIVER_CAPABILITIES=all` (Compose: `gpus: all`). On hybrid laptops add `__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia`.
+- Headless (CI, batch runs): MuJoCo `MUJOCO_GL=osmesa`, PyBullet `DIRECT` + tiny renderer, Gazebo server only (`ign gazebo -s`).
