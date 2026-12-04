@@ -32,4 +32,26 @@ assert n == 7 and err < 0.02, (n, err)
 w, h, rgb, *_ = p.getCameraImage(64, 64)
 print(f"PASS pybullet {p.getAPIVersion()}: {n}-joint arm tracked targets (max err {err:.4f} rad); camera {w}x{h}")
 PY'
+
+echo "== robotics-gazebo-harmonic"
+run robotics-gazebo-harmonic-test robotics-gazebo-harmonic:latest '
+cat > /tmp/w.sdf <<SDF
+<?xml version="1.0"?><sdf version="1.9"><world name="w">
+<plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+<model name="ground"><static>true</static><link name="l"><collision name="c"><geometry><plane><normal>0 0 1</normal></plane></geometry></collision></link></model>
+<model name="box"><pose>0 0 1 0 0 0</pose><link name="l"><inertial><mass>1</mass></inertial>
+<collision name="c"><geometry><box><size>0.2 0.2 0.2</size></box></geometry></collision></link></model>
+</world></sdf>
+SDF
+python3 - <<PY
+import gz.math7  # noqa: F401  (registers Pose3d for world_pose)
+from gz.sim8 import TestFixture, World, Model, Link, world_entity
+z = []
+def post(info, ecm):
+    m = Model(World(world_entity(ecm)).model_by_name(ecm, "box"))
+    z.append(Link(m.canonical_link(ecm)).world_pose(ecm).pos().z())
+f = TestFixture("/tmp/w.sdf"); f.on_post_update(post); f.finalize(); f.server().run(True, 2000, False)
+assert len(z) == 2000 and 0.05 < z[-1] < 0.2, (len(z), z[-1])
+print(f"PASS gazebo harmonic (gz-sim 8, DART): box settled at z={z[-1]:.3f} after 2000 steps")
+PY'
 echo "ALL SMOKE TESTS PASSED"
