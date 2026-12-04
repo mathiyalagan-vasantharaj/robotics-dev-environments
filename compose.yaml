@@ -1,0 +1,56 @@
+# Compose definition for the robotics-* environments.
+# Requires the Docker Compose v2 plugin (not installed on the reference machine yet).
+# Python-sim services are built and validated; the Jazzy services are drafts.
+name: robotics
+
+x-common: &common
+  user: "${UID:-1000}:${GID:-1000}"
+  init: true
+  network_mode: host
+  ipc: host
+  stdin_open: true
+  tty: true
+  environment: &common-env
+    DISPLAY: ${DISPLAY:-}
+  volumes:
+    - /tmp/.X11-unix:/tmp/.X11-unix:ro
+    - ${ROBOTICS_ROOT:-~/robotics}/projects/ur5-multi-simulator-benchmark:/workspace
+
+services:
+  mujoco:
+    <<: *common
+    profiles: [mujoco]
+    image: robotics-mujoco:latest
+    container_name: robotics-mujoco-sim
+    environment: { <<: *common-env, MUJOCO_GL: osmesa }
+
+  pybullet:
+    <<: *common
+    profiles: [pybullet]
+    image: robotics-pybullet:latest
+    container_name: robotics-pybullet-sim
+
+  ros-jazzy:
+    <<: *common
+    profiles: [ros-jazzy]
+    image: robotics-ros-jazzy-base:latest
+    container_name: robotics-ros-jazzy-dev
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - ${ROBOTICS_ROOT:-~/robotics}/projects/ur5-multi-simulator-benchmark:/workspace
+      - robotics-colcon-jazzy:/workspace_build
+
+  gazebo:
+    <<: *common
+    profiles: [gazebo]
+    image: robotics-ros-jazzy-gazebo:latest
+    container_name: robotics-gazebo-sim
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - ${ROBOTICS_ROOT:-~/robotics}/projects/ur5-multi-simulator-benchmark:/workspace
+      - robotics-colcon-jazzy:/workspace_build
+      - robotics-gz-cache:/home/dev/.gz
+
+volumes:
+  robotics-colcon-jazzy: {}
+  robotics-gz-cache: {}
