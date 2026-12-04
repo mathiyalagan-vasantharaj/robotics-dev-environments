@@ -22,7 +22,7 @@ RUN groupadd --gid ${GID} ${USERNAME} \
     && useradd --uid ${UID} --gid ${GID} --create-home --shell /bin/bash ${USERNAME} \
     && mkdir -p /opt/robotics/manifest /workspace && chown ${UID}:${GID} /workspace \
     && dpkg-query -W > /opt/robotics/manifest/dpkg.txt
-COPY env-check.sh /usr/local/bin/env-check
+COPY scripts/env-check.sh /usr/local/bin/env-check
 RUN chmod 0755 /usr/local/bin/env-check
 LABEL org.opencontainers.image.title="robotics-gazebo-harmonic" \
       org.opencontainers.image.source="https://github.com/mathiyalagan-vasantharaj/robotics-dev-environments"

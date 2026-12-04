@@ -27,8 +27,8 @@ RUN if id ubuntu >/dev/null 2>&1; then userdel -r ubuntu; fi \
     && echo 'source /opt/ros/humble/setup.bash' >> /etc/bash.bashrc \
     && dpkg-query -W > /opt/robotics/manifest/dpkg.txt
 
-COPY env-check.sh /usr/local/bin/env-check
-COPY colcon-defaults.yaml /opt/robotics/colcon-defaults.yaml
+COPY scripts/env-check.sh /usr/local/bin/env-check
+COPY environments/humble/ros-base/colcon-defaults.yaml /opt/robotics/colcon-defaults.yaml
 RUN chmod 0755 /usr/local/bin/env-check && chmod 0644 /opt/robotics/colcon-defaults.yaml
 
 LABEL org.opencontainers.image.title="robotics-ros-humble-base" \

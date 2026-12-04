@@ -12,6 +12,8 @@ jobs:
         run: shellcheck scripts/*.sh tests/*.sh
       - name: compose.yaml parses
         run: python3 -c "import yaml; yaml.safe_load(open('compose.yaml'))"
+      - name: Dockerfile COPY sources exist (repository-root build context)
+        run: python3 tests/check-dockerfiles.py
   python-sims:
     runs-on: ubuntu-24.04
     steps:
