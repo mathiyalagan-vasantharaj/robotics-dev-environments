@@ -1,0 +1,10 @@
+# Per-distribution colcon output directories, so a workspace shared between distributions
+# never mixes build artefacts (COLCON_DEFAULTS_FILE points here; logs: COLCON_LOG_PATH).
+build:
+  build-base: build-humble
+  install-base: install-humble
+test:
+  build-base: build-humble
+  install-base: install-humble
+test-result:
+  test-result-base: build-humble
