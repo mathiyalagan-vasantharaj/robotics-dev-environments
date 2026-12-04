@@ -11,3 +11,5 @@ No script in this repository removes, rebuilds or renames an existing (legacy) i
 ## `workstation-check.sh`
 
 Read-only health check: legacy Humble images, containers, bind-mount sources and frozen checkout; `robotics-*` images; workspace symlinks; Git repository state; disk. Exits 1 if a preservation check fails. Defaults match the reference development machine; override with `ROBOTICS_ROOT`, `LEGACY_REPO`, `LEGACY_HEAD`, `LEGACY_IMAGES`, `LEGACY_CONTAINERS`.
+
+- `robotics-env.sh`: start any robotics-* environment (`list`, `<env> [command]`); a fresh `--rm` container per run, no Compose needed.
