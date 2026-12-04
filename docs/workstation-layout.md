@@ -40,7 +40,7 @@ This document supersedes the Jazzy-centred plans in `architecture.md`, `docker-d
 | `vision-rl` (optional) | `robotics-vision-rl` | `robotics-vision-rl` | CV + RL on CPU |
 | `ros-jazzy`, `gazebo-jazzy` (optional) | `robotics-ros-jazzy-dev`, `robotics-gazebo-jazzy-sim` | built on demand | Future use only; not built on the reference machine |
 
-Without the Compose plugin, the same environments run with plain `docker run`, as in the READMEs.
+Without the Compose plugin, `scripts/robotics-env.sh <service>` starts the same environments with the same container names (`robotics-env.sh list` shows build status). On the reference machine it is linked as `robotics-env` in `~/.local/bin`.
 
 ## Image hierarchy (shared layers, so actual disk use is lower than the sum)
 ```

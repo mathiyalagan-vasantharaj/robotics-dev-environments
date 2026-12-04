@@ -31,6 +31,8 @@ See [`docs/coexistence.md`](docs/coexistence.md).
 ./scripts/build-humble.sh             # robotics-ros-humble-base, robotics-ros-humble-gazebo (Fortress)
 ./tests/smoke-test-humble.sh          # ROS 2 Humble, Gazebo Fortress, UR5 with ros2_control
 ./scripts/workstation-check.sh        # read-only: legacy environment intact, images, links, repos, disk
+scripts/robotics-env.sh list                        # environments and build status
+scripts/robotics-env.sh ros-humble                  # interactive shell; also: gazebo, mujoco, pybullet, gazebo-python, ur5-benchmark
 docker compose --profile ros-humble run --rm ros-humble   # with the Compose v2 plugin (see docs/workstation-layout.md)
 # optional, not built locally: ./scripts/build-jazzy.sh && ./tests/smoke-test-jazzy.sh
 docker run --rm -it -v "$PWD":/workspace robotics-mujoco:latest   # interactive shell
