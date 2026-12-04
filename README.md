@@ -1,8 +1,27 @@
-# ROS2 Subject Containers
+# robotics-dev-environments
 
-This repository contains separate Docker-based ROS 2 Humble environments for:
+Reproducible Docker development environments for robotics work, **separated by ROS 2 distribution**.
 
-- Advanced Methods in Robotics (`ros_adv`)
-- Robot Modeling and Simulation (`ros_sim`)
+| Environment | Folder | Status | Purpose |
+|---|---|---|---|
+| ROS 2 **Humble** + Gazebo Classic 11 | [`environments/humble/`](environments/humble/) | **legacy / frozen** | Existing TurtleBot3, Nav2/SLAM, UR5 MoveIt projects. Kept unchanged. |
+| ROS 2 **Jazzy** + Gazebo **Harmonic** | [`environments/jazzy/`](environments/jazzy/) | planned | UR5 multi-simulator benchmark (Gazebo, ros2_control, MoveIt 2) |
+| Python simulators (MuJoCo, PyBullet), no ROS | [`python-sims/`](python-sims/) | planned | Lightweight simulator images for the benchmark |
 
-Each subject has its own Dockerfile and helper scripts for building and running the container on Ubuntu.
+By design, the two ROS distributions do not share images, containers, workspaces or `ROS_DOMAIN_ID`s (the Jazzy environment is planned and not yet validated).
+See [`docs/coexistence.md`](docs/coexistence.md).
+
+## Documentation
+
+- [`docs/architecture.md`](docs/architecture.md): design decisions and why
+- [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md): planned ROS / Gazebo / simulator versions and support lifetimes (checked 2026-12-04)
+- [`docs/docker-design.md`](docs/docker-design.md): image hierarchy, tagging, Compose, pinning, security rules
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): branch, commit and versioning conventions
+
+## Host requirements (Jazzy / python-sims, planned)
+
+Ubuntu 22.04 or newer, Docker Engine with the Compose v2 and Buildx plugins, NVIDIA driver and NVIDIA Container Toolkit for GPU access.
+
+## License
+
+[MIT](LICENSE). Docker images built from this repository install third-party software (ROS 2, Gazebo, MuJoCo, PyBullet, …) under their own licenses.
