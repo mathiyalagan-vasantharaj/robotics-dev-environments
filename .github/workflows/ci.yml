@@ -1,0 +1,22 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck (new scripts only; legacy Humble scripts are frozen)
+        run: shellcheck scripts/*.sh tests/*.sh
+      - name: compose.yaml parses
+        run: python3 -c "import yaml; yaml.safe_load(open('compose.yaml'))"
+  python-sims:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build images
+        run: ./scripts/build-python-sims.sh
+      - name: Smoke tests
+        run: ./tests/smoke-test-python-sims.sh
