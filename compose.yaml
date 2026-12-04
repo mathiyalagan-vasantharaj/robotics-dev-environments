@@ -1,6 +1,6 @@
 # Compose definition for the robotics-* environments.
 # Requires the Docker Compose v2 plugin (not installed on the reference machine yet).
-# Python-sim services are built and validated; the Jazzy services are drafts.
+# All four images are built and smoke-tested (headless); GUI/GPU use is not yet tested.
 name: robotics
 
 x-common: &common

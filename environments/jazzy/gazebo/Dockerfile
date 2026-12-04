@@ -1,5 +1,4 @@
 # robotics-ros-jazzy-gazebo: robotics-ros-jazzy-base + Gazebo Harmonic + UR simulation.
-# STATUS: draft, not yet built or validated.
 ARG BASE_IMAGE=robotics-ros-jazzy-base:latest
 FROM ${BASE_IMAGE}
 USER root

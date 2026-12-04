@@ -1,5 +1,4 @@
 # robotics-ros-jazzy-base: ROS 2 Jazzy + MoveIt 2 + ros2_control + UR description, non-root user.
-# STATUS: draft, not yet built or validated.
 ARG ROS_BASE_IMAGE=ros:jazzy-ros-base
 FROM ${ROS_BASE_IMAGE}
 
@@ -24,7 +23,11 @@ RUN if id ubuntu >/dev/null 2>&1; then userdel -r ubuntu; fi \
     && groupadd --gid ${GID} ${USERNAME} \
     && useradd --uid ${UID} --gid ${GID} --create-home --shell /bin/bash ${USERNAME} \
     && mkdir -p /opt/robotics/manifest /workspace && chown ${UID}:${GID} /workspace \
+    && echo 'source /opt/ros/jazzy/setup.bash' >> /etc/bash.bashrc \
     && dpkg-query -W > /opt/robotics/manifest/dpkg.txt
+
+COPY env-check.sh /usr/local/bin/env-check
+RUN chmod 0755 /usr/local/bin/env-check
 
 LABEL org.opencontainers.image.title="robotics-ros-jazzy-base" \
       org.opencontainers.image.source="https://github.com/mathiyalagan-vasantharaj/robotics-dev-environments"
