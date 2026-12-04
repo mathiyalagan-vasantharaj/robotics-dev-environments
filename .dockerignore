@@ -1,0 +1,18 @@
+# Keep build contexts small and free of secrets
+.git
+.ssh
+**/id_rsa*
+**/id_ed25519*
+**/*.pem
+**/*.key
+**/.env
+**/.env.*
+.netrc
+.git-credentials
+**/build
+**/install
+**/log
+**/__pycache__
+**/*_ws
+docs
+*.md

@@ -6,3 +6,24 @@ __pycache__/
 .env
 ros_adv_ws/
 ros_sim_ws/
+
+# --- added 2026-12-04 (restructure) ---
+# Secrets: never commit
+.ssh/
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.pem
+*.key
+.env.*
+!.env.example
+.netrc
+.git-credentials
+# Workspaces and generated data stay outside Git
+*_ws/
+*.db3
+*.mcap
+*.bag
+*.webm
+*.mp4
+core.[0-9]*
