@@ -1,6 +1,6 @@
 # Docker Design
 
-- **Status:** Planned, not yet implemented. These are design drafts only; nothing is built yet. The Dockerfiles will follow this document.
+- **Status:** Implemented for the headless use case (2026-12-04): all images built and smoke-tested. GUI/GPU operation and the NVIDIA Container Toolkit are not yet tested.
 - **Companion documents:** [`architecture.md`](architecture.md), [`compatibility-matrix.md`](compatibility-matrix.md)
 
 ## 1. Concepts in one paragraph each (for learning)

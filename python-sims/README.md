@@ -7,6 +7,7 @@ Simulators that do not need ROS, on `python:3.11-slim-bookworm`. **Built and smo
 | `robotics-python-base` | numpy, scipy, pandas, matplotlib, pyyaml, psutil, imageio; OpenGL / EGL / OSMesa / GLFW; ffmpeg; non-root user `dev` | `py3.11-<yyyymmdd>`, `latest` |
 | `robotics-mujoco` | + MuJoCo 3.17.0 (headless rendering via OSMesa by default) | `3.17.0-<yyyymmdd>`, `latest` |
 | `robotics-pybullet` | + PyBullet 3.2.7 | `3.2.7-<yyyymmdd>`, `latest` |
+| `robotics-ur5-bench` | MuJoCo 3.17.0 + PyBullet 3.2.7 + pytest (benchmark runner) | `<yyyymmdd>`, `latest` |
 
 - **Build:** `../scripts/build-python-sims.sh` (passes your UID/GID so files in bind mounts stay yours).
 - **Test:** `../tests/smoke-test-python-sims.sh`.

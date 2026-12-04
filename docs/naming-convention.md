@@ -6,7 +6,7 @@ Applies to **new** environments only. Existing legacy images and containers keep
 
 | Resource | Pattern | Examples |
 |---|---|---|
-| Image | `robotics-<stack>[-<distro>][-<component>]` | `robotics-ros-jazzy-base`, `robotics-ros-jazzy-gazebo`, `robotics-python-base`, `robotics-mujoco`, `robotics-pybullet` |
+| Image | `robotics-<stack>[-<distro>][-<component>]` | `robotics-ros-jazzy-base`, `robotics-ros-jazzy-gazebo`, `robotics-python-base`, `robotics-mujoco`, `robotics-pybullet`, `robotics-ur5-bench` |
 | Image tag | `<main version>-<yyyymmdd>` plus a moving `latest` | `robotics-mujoco:3.17.0-20261204`, `robotics-python-base:py3.11-20261204` |
 | Container | `robotics-<purpose>-<role>`, role ∈ `dev`, `sim`, `test`, `bench` | `robotics-ros-jazzy-dev`, `robotics-gazebo-sim`, `robotics-mujoco-sim`, `robotics-ur5-bench`, `robotics-mujoco-test` |
 | Named volume | `robotics-<purpose>-<distro or sim>` | `robotics-colcon-jazzy`, `robotics-gz-cache` |
