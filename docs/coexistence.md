@@ -2,7 +2,7 @@
 
 | Aspect | Humble (legacy) | Jazzy (new) |
 |---|---|---|
-| Images | `ros_adv_humble`, `ros_sim_humble` (+ local snapshots): **untouched** | `robotics-ros2-base:jazzy-*`, `robotics-gazebo:jazzy-harmonic-*` |
+| Images | `ros_adv_humble`, `ros_sim_humble` (+ local snapshots): **untouched** | `robotics-ros-jazzy-base:jazzy-*`, `robotics-ros-jazzy-gazebo:jazzy-harmonic-*` |
 | Containers | existing legacy containers: **untouched** | `robotics-*-dev`, Compose-managed |
 | Workspaces | the original checkout's `ros_*_ws` folders | named Docker volumes + source under the new project folders |
 | ROS_DOMAIN_ID | 30, 31 | 42, localhost-only discovery |

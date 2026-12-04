@@ -89,8 +89,8 @@ flowchart TB
     X11["X11 display :1"]
   end
   subgraph IMG["Docker images (new)"]
-    ROSB["robotics-ros2-base<br/>Ubuntu 24.04 · ROS 2 Jazzy · ros2_control · MoveIt 2 · UR description"]
-    GZ["robotics-gazebo<br/>+ Gazebo Harmonic · ros_gz · gz_ros2_control · ur_simulation_gz"]
+    ROSB["robotics-ros-jazzy-base<br/>Ubuntu 24.04 · ROS 2 Jazzy · ros2_control · MoveIt 2 · UR description"]
+    GZ["robotics-ros-jazzy-gazebo<br/>+ Gazebo Harmonic · ros_gz · gz_ros2_control · ur_simulation_gz"]
     PYB["robotics-python-base<br/>Debian 12 · Python 3.11 · numpy/scipy · GL/EGL"]
     MJ["robotics-mujoco<br/>+ MuJoCo 3.17.0"]
     PB["robotics-pybullet<br/>+ PyBullet 3.2.7"]
@@ -98,7 +98,7 @@ flowchart TB
     PYB --> MJ
     PYB --> PB
   end
-  SRC["ROBOTICS_ROOT/ur5-multi-simulator-benchmark (bind mount)"]
+  SRC["ROBOTICS_ROOT/projects/ur5-multi-simulator-benchmark (bind mount)"]
   DOCKER --> IMG
   DRV -. "GPU via toolkit" .-> GZ & MJ & PB
   SRC -. "/workspace" .-> GZ & MJ & PB

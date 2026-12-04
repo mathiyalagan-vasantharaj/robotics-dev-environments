@@ -16,8 +16,8 @@
 
 ```
 ros:jazzy-ros-base@sha256:…   (official, Ubuntu 24.04, ROS 2 Jazzy)
-└── robotics-ros2-base         + dev tools, ros2_control, MoveIt 2, UR description/MoveIt config, non-root user
-    ├── robotics-gazebo        + Gazebo Harmonic (ros_gz), gz_ros2_control, ur_simulation_gz
+└── robotics-ros-jazzy-base         + dev tools, ros2_control, MoveIt 2, UR description/MoveIt config, non-root user
+    ├── robotics-ros-jazzy-gazebo        + Gazebo Harmonic (ros_gz), gz_ros2_control, ur_simulation_gz
     └── (optional, only if a task needs it)
         ├── robotics-mujoco-ros    + mujoco_ros2_control (bundled MuJoCo 3.12)
         └── robotics-pybullet-ros  + PyBullet built from source (Python 3.12)
@@ -32,17 +32,17 @@ Why two families instead of one common base:
 - A single base containing ROS would add ≈2–3 GB (estimate) to the MuJoCo and PyBullet images, which mostly don't use ROS. It would also force Python 3.12, where PyBullet has no wheels.
 - Sharing happens **only where dependencies genuinely overlap**: the ROS stack for the Gazebo and ROS variants, the scientific Python stack for MuJoCo and PyBullet.
 
-`robotics-ros2-base` is justified because it is the parent of `robotics-gazebo` and of the optional ROS variants. It is also usable alone as `robotics-ros2-dev` for MoveIt/ros2_control work that needs no simulator, e.g. planning against `mock_components`.
+`robotics-ros-jazzy-base` is justified because it is the parent of `robotics-ros-jazzy-gazebo` and of the optional ROS variants. It is also usable alone as `robotics-ros-jazzy-dev` for MoveIt/ros2_control work that needs no simulator, e.g. planning against `mock_components`.
 
 ## 3. Naming and tagging (no collisions with existing names, checked against the existing images)
 
 | Image | Tag scheme | Example | Container (dev) |
 |---|---|---|---|
-| `robotics-ros2-base` | `<ros>-<yyyymmdd>` | `jazzy-20261210` | `robotics-ros2-dev` |
-| `robotics-gazebo` | `<ros>-<gz>-<yyyymmdd>` | `jazzy-harmonic-20261210` | `robotics-gazebo-dev` |
+| `robotics-ros-jazzy-base` | `<ros>-<yyyymmdd>` | `jazzy-20261210` | `robotics-ros-jazzy-dev` |
+| `robotics-ros-jazzy-gazebo` | `<ros>-<gz>-<yyyymmdd>` | `jazzy-harmonic-20261210` | `robotics-gazebo-sim` |
 | `robotics-python-base` | `py<ver>-<yyyymmdd>` | `py3.11-20261210` | — |
-| `robotics-mujoco` | `<mujoco>-<yyyymmdd>` | `3.17.0-20261210` | `robotics-mujoco-dev` |
-| `robotics-pybullet` | `<pybullet>-<yyyymmdd>` | `3.2.7-20261210` | `robotics-pybullet-dev` |
+| `robotics-mujoco` | `<mujoco>-<yyyymmdd>` | `3.17.0-20261210` | `robotics-mujoco-sim` |
+| `robotics-pybullet` | `<pybullet>-<yyyymmdd>` | `3.2.7-20261210` | `robotics-pybullet-sim` |
 
 - Each image also gets a moving `:latest`, used only by Compose for convenience.
 - **Experiment records store the immutable image ID (sha256)**, never `latest`.
@@ -68,7 +68,7 @@ x-common: &common
     __GLX_VENDOR_LIBRARY_NAME: nvidia
   volumes:
     - /tmp/.X11-unix:/tmp/.X11-unix:ro
-    - ${ROBOTICS_ROOT}/ur5-multi-simulator-benchmark:/workspace        # source (bind)
+    - ${ROBOTICS_ROOT}/projects/ur5-multi-simulator-benchmark:/workspace        # source (bind)
     - ${ROBOTICS_ROOT}/datasets:/datasets:ro                           # data (bind, read-only)
   gpus: all                             # requires NVIDIA Container Toolkit
 
@@ -81,30 +81,30 @@ services:
   gazebo:
     <<: *common
     profiles: [gazebo]
-    image: robotics-gazebo:latest
-    container_name: robotics-gazebo-dev
+    image: robotics-ros-jazzy-gazebo:latest
+    container_name: robotics-gazebo-sim
     environment: { <<: [*ros] }          # merged with common env in final file
     volumes:
-      - colcon_gazebo:/workspace_build   # build/install/log kept out of the source tree
-      - gz_cache:/home/dev/.gz           # Gazebo Fuel model cache
+      - robotics-colcon-jazzy:/workspace_build   # build/install/log kept out of the source tree
+      - robotics-gz-cache:/home/dev/.gz           # Gazebo Fuel model cache
   mujoco:
     <<: *common
     profiles: [mujoco]
     image: robotics-mujoco:latest
-    container_name: robotics-mujoco-dev
+    container_name: robotics-mujoco-sim
     environment: { MUJOCO_GL: egl }      # switch to glfw for the interactive viewer
   pybullet:
     <<: *common
     profiles: [pybullet]
     image: robotics-pybullet:latest
-    container_name: robotics-pybullet-dev
+    container_name: robotics-pybullet-sim
   ros2:
     <<: *common
     profiles: [ros2]
-    image: robotics-ros2-base:latest
-    container_name: robotics-ros2-dev
+    image: robotics-ros-jazzy-base:latest
+    container_name: robotics-ros-jazzy-dev
 
-volumes: { colcon_gazebo: {}, gz_cache: {} }
+volumes: { robotics-colcon-jazzy: {}, robotics-gz-cache: {} }
 ```
 
 Typical use:
@@ -154,8 +154,8 @@ Containment comes from `ROS_DOMAIN_ID=42` and `ROS_AUTOMATIC_DISCOVERY_RANGE=LOC
 
 | Image | Estimate | Note |
 |---|---|---|
-| `robotics-ros2-base` | 2.5–3.5 GB | ROS base + MoveIt + ros2_control + UR |
-| `robotics-gazebo` | +1–2 GB | Harmonic vendor packages + ros_gz |
+| `robotics-ros-jazzy-base` | 2.5–3.5 GB | ROS base + MoveIt + ros2_control + UR |
+| `robotics-ros-jazzy-gazebo` | +1–2 GB | Harmonic vendor packages + ros_gz |
 | `robotics-python-base` | 0.4–0.6 GB | slim Python + science stack + GL |
 | `robotics-mujoco` | +0.1 GB | wheel only |
 | `robotics-pybullet` | +0.1 GB | wheel only |
@@ -166,6 +166,6 @@ Containment comes from `ROS_DOMAIN_ID=42` and `ROS_AUTOMATIC_DISCOVERY_RANGE=LOC
 1. Host prerequisites (approval): `docker-compose-v2`, `docker-buildx`, NVIDIA Container Toolkit. Then verify the GPU in a CUDA base container.
 2. `robotics-python-base` → `robotics-pybullet` → validate. This is the smallest, fastest feedback loop for learning the workflow.
 3. `robotics-mujoco` → validate (GUI and EGL headless).
-4. `robotics-ros2-base` → validate (`ros2 doctor`, MoveIt with mock hardware, UR5 description loads).
-5. `robotics-gazebo` → validate (Harmonic GUI and headless, `ur_simulation_gz` UR5 launch, joint commands).
+4. `robotics-ros-jazzy-base` → validate (`ros2 doctor`, MoveIt with mock hardware, UR5 description loads).
+5. `robotics-ros-jazzy-gazebo` → validate (Harmonic GUI and headless, `ur_simulation_gz` UR5 launch, joint commands).
 6. Legacy Humble images and containers are **not** retired (project decision). Cleanup only considers clearly obsolete items such as `hello-world`.
