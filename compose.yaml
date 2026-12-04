@@ -71,21 +71,21 @@ services:
     <<: *common
     profiles: [vision-rl]
     image: robotics-vision-rl:latest
-    build: { context: python-sims/vision-rl }
+    build: { context: ., dockerfile: python-sims/vision-rl/Dockerfile }
     container_name: robotics-vision-rl
 
   ros-jazzy:
     <<: *common
     profiles: [ros-jazzy]
     image: robotics-ros-jazzy-base:latest
-    build: { context: environments/jazzy/ros-base }
+    build: { context: ., dockerfile: environments/jazzy/ros-base/Dockerfile }
     container_name: robotics-ros-jazzy-dev
 
   gazebo-jazzy:
     <<: *common
     profiles: [gazebo-jazzy]
     image: robotics-ros-jazzy-gazebo:latest
-    build: { context: environments/jazzy/gazebo }
+    build: { context: ., dockerfile: environments/jazzy/gazebo/Dockerfile }
     container_name: robotics-gazebo-jazzy-sim
 
 volumes:

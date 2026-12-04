@@ -17,7 +17,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         ffmpeg ca-certificates tini \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt /tmp/requirements-base.txt
+COPY python-sims/python-base/requirements.txt /tmp/requirements-base.txt
 RUN pip install -r /tmp/requirements-base.txt && rm /tmp/requirements-base.txt
 
 # Non-root user matching the host UID/GID, so bind-mounted files stay owned by you.
@@ -25,7 +25,7 @@ RUN groupadd --gid ${GID} ${USERNAME} \
     && useradd --uid ${UID} --gid ${GID} --create-home --shell /bin/bash ${USERNAME} \
     && mkdir -p /opt/robotics/manifest /workspace && chown ${UID}:${GID} /workspace
 
-COPY env-check.sh /usr/local/bin/env-check
+COPY scripts/env-check.sh /usr/local/bin/env-check
 RUN chmod 0755 /usr/local/bin/env-check
 RUN pip freeze > /opt/robotics/manifest/pip-freeze-base.txt
 

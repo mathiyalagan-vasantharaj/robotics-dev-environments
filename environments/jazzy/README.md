@@ -11,7 +11,7 @@ ROS 2 **Jazzy** + Gazebo **Harmonic** (official pairing, both supported until 20
 
 Rules: `ROS_DOMAIN_ID=42`, `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`, containers run as the host user, not privileged. Names follow [`docs/naming-convention.md`](../../docs/naming-convention.md).
 
-Build: `../../scripts/build-jazzy.sh` (≈ 3 GB download; images 3.1 GB and 4.0 GB, layers shared). `WITH_NAV=1` adds Nav2 / SLAM.
+Build: `../../scripts/build-jazzy.sh` (≈ 3 GB download; images 3.1 GB and 4.0 GB, layers shared). `WITH_NAV=1` adds Nav2 / SLAM. Since 2026-12-05 all images build with the repository root as context; CI checks that every `COPY` source exists, but the Jazzy images have not been rebuilt since that change.
 
 Tested: ROS 2 packages present, UR5 URDF generation, ROS 2 pub/sub on domain 42, Gazebo Harmonic (gz-sim 8.15.0) headless, UR5 in Gazebo with `ros2_control` (`ur_simulation_gz`) executing a joint trajectory (final error < 1e-5 rad).
 

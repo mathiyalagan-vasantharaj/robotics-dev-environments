@@ -7,5 +7,5 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 DATE=$(date +%Y%m%d)
 docker buildx version >/dev/null 2>&1 || export DOCKER_BUILDKIT=0
 docker build --build-arg UID="$(id -u)" --build-arg GID="$(id -g)" --build-arg WITH_NAV="${WITH_NAV:-0}" \
-  -t robotics-ros-jazzy-base:jazzy-"$DATE" -t robotics-ros-jazzy-base:latest "$ROOT/environments/jazzy/ros-base"
-docker build -t robotics-ros-jazzy-gazebo:jazzy-harmonic-"$DATE" -t robotics-ros-jazzy-gazebo:latest "$ROOT/environments/jazzy/gazebo"
+  -t robotics-ros-jazzy-base:jazzy-"$DATE" -t robotics-ros-jazzy-base:latest -f "$ROOT/environments/jazzy/ros-base/Dockerfile" "$ROOT"
+docker build -t robotics-ros-jazzy-gazebo:jazzy-harmonic-"$DATE" -t robotics-ros-jazzy-gazebo:latest -f "$ROOT/environments/jazzy/gazebo/Dockerfile" "$ROOT"
