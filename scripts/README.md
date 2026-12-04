@@ -7,3 +7,7 @@
 | `x11-allow.sh` | Allow containers running as your user to use the X11 display |
 
 No script in this repository removes, rebuilds or renames an existing (legacy) image or container.
+
+## `workstation-check.sh`
+
+Read-only health check: legacy Humble images, containers, bind-mount sources and frozen checkout; `robotics-*` images; workspace symlinks; Git repository state; disk. Exits 1 if a preservation check fails. Defaults match the reference development machine; override with `ROBOTICS_ROOT`, `LEGACY_REPO`, `LEGACY_HEAD`, `LEGACY_IMAGES`, `LEGACY_CONTAINERS`.
