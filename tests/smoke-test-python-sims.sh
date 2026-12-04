@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Smoke tests for the python-sims images. Throw-away containers (--rm), no network, no host mounts.
+set -euo pipefail
+run() { docker run --rm --network none --name "$1" "$2" bash -c "$3"; }
+
+echo "== robotics-mujoco"
+run robotics-mujoco-test robotics-mujoco:latest '
+env-check
+python3 - <<PY
+import mujoco, numpy as np
+xml = """<mujoco><worldbody><light pos="0 0 3"/><geom type="plane" size="1 1 .1"/>
+<body pos="0 0 1"><freejoint/><geom type="box" size=".1 .1 .1" mass="1"/></body></worldbody></mujoco>"""
+m = mujoco.MjModel.from_xml_string(xml); d = mujoco.MjData(m)
+for _ in range(2000): mujoco.mj_step(m, d)
+z = d.qpos[2]; assert 0.05 < z < 0.2, z
+r = mujoco.Renderer(m, 64, 64); r.update_scene(d); img = r.render()
+assert img.shape == (64, 64, 3) and img.std() > 0
+print(f"PASS mujoco {mujoco.__version__}: box settled at z={z:.3f} after {d.time:.2f}s sim; offscreen render {img.shape}")
+PY'
+
+echo "== robotics-pybullet"
+run robotics-pybullet-test robotics-pybullet:latest '
+python3 - <<PY
+import pybullet as p, pybullet_data
+p.connect(p.DIRECT); p.setAdditionalSearchPath(pybullet_data.getDataPath()); p.setGravity(0, 0, -9.81)
+p.loadURDF("plane.urdf"); robot = p.loadURDF("kuka_iiwa/model.urdf", useFixedBase=True)
+n = p.getNumJoints(robot)
+for j in range(n): p.setJointMotorControl2(robot, j, p.POSITION_CONTROL, targetPosition=0.3)
+for _ in range(1000): p.stepSimulation()
+err = max(abs(p.getJointState(robot, j)[0] - 0.3) for j in range(n))
+assert n == 7 and err < 0.02, (n, err)
+w, h, rgb, *_ = p.getCameraImage(64, 64)
+print(f"PASS pybullet {p.getAPIVersion()}: {n}-joint arm tracked targets (max err {err:.4f} rad); camera {w}x{h}")
+PY'
+echo "ALL SMOKE TESTS PASSED"
