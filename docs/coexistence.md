@@ -1,5 +1,7 @@
 # Coexistence of Humble and Jazzy
 
+> **Historical design document (2026-12-04, Jazzy-centred).** Current decisions: ROS 2 Humble is the maintained distribution and Jazzy is optional. See [`workstation-layout.md`](workstation-layout.md).
+
 | Aspect | Humble (legacy) | Jazzy (new) |
 |---|---|---|
 | Images | `ros_adv_humble`, `ros_sim_humble` (+ local snapshots): **untouched** | `robotics-ros-jazzy-base:jazzy-*`, `robotics-ros-jazzy-gazebo:jazzy-harmonic-*` |

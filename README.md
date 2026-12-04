@@ -14,6 +14,7 @@ See [`docs/coexistence.md`](docs/coexistence.md).
 
 ## Documentation
 
+- [`docs/workstation-layout.md`](docs/workstation-layout.md): **current** decisions: what runs natively vs. in Docker, environment names
 - [`docs/architecture.md`](docs/architecture.md): design decisions and why
 - [`docs/compatibility-matrix.md`](docs/compatibility-matrix.md): planned ROS / Gazebo / simulator versions and support lifetimes (checked 2026-12-04)
 - [`docs/docker-design.md`](docs/docker-design.md): image hierarchy, tagging, Compose, pinning, security rules
@@ -30,6 +31,7 @@ See [`docs/coexistence.md`](docs/coexistence.md).
 ./scripts/build-humble.sh             # robotics-ros-humble-base, robotics-ros-humble-gazebo (Fortress)
 ./tests/smoke-test-humble.sh          # ROS 2 Humble, Gazebo Fortress, UR5 with ros2_control
 ./scripts/workstation-check.sh        # read-only: legacy environment intact, images, links, repos, disk
+docker compose --profile ros-humble run --rm ros-humble   # with the Compose v2 plugin (see docs/workstation-layout.md)
 # optional, not built locally: ./scripts/build-jazzy.sh && ./tests/smoke-test-jazzy.sh
 docker run --rm -it -v "$PWD":/workspace robotics-mujoco:latest   # interactive shell
 ```

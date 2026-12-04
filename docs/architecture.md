@@ -1,5 +1,7 @@
 # Architecture: Robotics Development Environments
 
+> **Historical design document (2026-12-04, Jazzy-centred).** Current decisions: ROS 2 Humble is the maintained distribution and Jazzy is optional. See [`workstation-layout.md`](workstation-layout.md).
+
 - **Status:** Planned, not yet implemented. This document describes the intended design; nothing in it has been built or validated yet.
 - **Date:** 2026-12-04
 - **Evidence:** [`compatibility-matrix.md`](compatibility-matrix.md) (versions, dates, sources). Machine-specific figures refer to the reference development machine described there.

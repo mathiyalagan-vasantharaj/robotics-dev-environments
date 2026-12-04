@@ -1,5 +1,7 @@
 # Docker Design
 
+> **Historical design document (2026-12-04, Jazzy-centred).** Current decisions: ROS 2 Humble is the maintained distribution and Jazzy is optional. See [`workstation-layout.md`](workstation-layout.md).
+
 - **Status:** Implemented for the headless use case (2026-12-04): all images built and smoke-tested. GUI/GPU operation and the NVIDIA Container Toolkit are not yet tested.
 - **Companion documents:** [`architecture.md`](architecture.md), [`compatibility-matrix.md`](compatibility-matrix.md)
 
