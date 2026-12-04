@@ -4,8 +4,25 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Changed
+- All images build with the repository root as context; one shared `scripts/env-check.sh` instead of four copies. CI checks every Dockerfile `COPY` source.
+- Design documentation consolidated into `docs/workstation-layout.md`; the Jazzy-era `architecture.md`, `docker-design.md` and `coexistence.md` were removed (see tag v0.1.0).
+- README rewritten as a getting-started guide.
+
 ### Added
-- `scripts/workstation-check.sh`: read-only health check of legacy preservation, images, links, repositories and disk.
+- `scripts/robotics-env.sh`: one-command launcher for every environment, no Compose needed.
+
+## [0.2.0] - 2026-12-05
+
+### Added
+- `robotics-ros-humble-base` and `robotics-ros-humble-gazebo` (Gazebo Fortress, `ign_ros2_control`, `ur_simulation_gz`) with build script, smoke tests and CI job.
+- `robotics-gazebo-harmonic`: Gazebo Harmonic Python API on Ubuntu 22.04, no ROS.
+- Optional `python-sims/vision-rl` (OpenCV, PyTorch CPU, Gymnasium, Stable-Baselines3).
+- `docs/workstation-layout.md`: native vs. Docker decisions; `scripts/workstation-check.sh`.
+
+### Changed
+- ROS 2 Humble is the maintained distribution; Jazzy images are optional and not built locally.
+- `compose.yaml`: generic container names, configurable workspace mount.
 
 ## [0.1.0] - 2026-12-04
 
