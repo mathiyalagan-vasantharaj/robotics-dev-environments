@@ -50,6 +50,12 @@ if [ -z "${IMAGE[$env]+x}" ]; then echo "unknown environment '$env' (try: list)"
 if ! docker image inspect "${IMAGE[$env]}" >/dev/null 2>&1; then
   echo "${IMAGE[$env]} is not built; see README.md (scripts/build-*.sh)" >&2; exit 3
 fi
+if [ "$env" != ur5-benchmark ] && [ ! -d "$WS" ]; then
+  echo "workspace $WS does not exist (set ROBOTICS_WORKSPACE to an existing folder)" >&2; exit 5
+fi
+if [ "$env" = ur5-benchmark ] && [ ! -d "$ROOT/projects/ur5-multi-simulator-benchmark" ]; then
+  echo "$ROOT/projects/ur5-multi-simulator-benchmark does not exist" >&2; exit 5
+fi
 if docker container inspect "${NAME[$env]}" >/dev/null 2>&1; then
   echo "container ${NAME[$env]} is already running: docker exec -it ${NAME[$env]} bash" >&2; exit 4
 fi

@@ -89,4 +89,5 @@ services:
     container_name: robotics-gazebo-jazzy-sim
 
 volumes:
-  robotics-ign-cache: {}
+  robotics-ign-cache:
+    name: robotics-ign-cache   # shared with scripts/robotics-env.sh
