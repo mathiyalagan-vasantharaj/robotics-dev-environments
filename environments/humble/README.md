@@ -1,4 +1,27 @@
-# Humble environment (legacy, frozen)
+# Humble environments
+
+ROS 2 Humble is the locally maintained ROS distribution. This folder holds the **new reusable images** and,
+separately, the **legacy frozen setup**.
+
+## New reusable images (built and smoke-tested 2026-12-04)
+
+| Image | Dockerfile | Contents |
+|---|---|---|
+| `robotics-ros-humble-base` | [`ros-base/`](ros-base/) | ROS 2 Humble, MoveIt 2, ros2_control, UR description / MoveIt config, cv_bridge, OpenCV; Nav2 / SLAM with `--build-arg WITH_NAV=1` |
+| `robotics-ros-humble-gazebo` | [`gazebo/`](gazebo/) | + Gazebo **Fortress** 6.18 (`ros_gz`), `ign_ros2_control`, `ur_simulation_gz` |
+
+- Rules: non-root user `dev` (host UID), `ROS_DOMAIN_ID=43`, `ROS_LOCALHOST_ONLY=1` (legacy containers use 30/31), not privileged.
+- Colcon output goes to `build-humble/`, `install-humble/`, `log-humble/` (`COLCON_DEFAULTS_FILE`).
+- Build: `../../scripts/build-humble.sh` (images 2.7 GB and 3.5 GB, layers shared). Test: `../../tests/smoke-test-humble.sh`.
+- Tested: packages, UR5 URDF, pub/sub on domain 43, Fortress headless, UR5 in Fortress with `ros2_control` executing a trajectory (final error < 1e-5 rad).
+- Fortress is the Gazebo release paired with Humble. It has no Python API, so the benchmark's Python Gazebo adapter uses `robotics-gazebo-harmonic` (Ubuntu 22.04, gz-sim 8, no ROS).
+
+```bash
+docker run --rm -it --network host -v "$PWD":/workspace robotics-ros-humble-gazebo:latest \
+  ros2 launch ur_simulation_gz ur_sim_control.launch.py ur_type:=ur5 gazebo_gui:=false launch_rviz:=false
+```
+
+# Legacy environment (frozen)
 
 These files are the original ROS 2 Humble Docker setup, moved here unchanged with `git mv` (history is preserved: `git log --follow <file>`).
 
@@ -21,4 +44,4 @@ These files are the original ROS 2 Humble Docker setup, moved here unchanged wit
     folder, not the original workspace, so the new container starts without your existing work.
   - **Image rebuild:** `build.sh` runs `docker build -t ros_adv_humble .` / `ros_sim_humble .`, which
     rebuilds the image and moves the existing tag to the new build.
-- New work goes into [`../jazzy/`](../jazzy/) and [`../../python-sims/`](../../python-sims/).
+- New work goes into the new images above and [`../../python-sims/`](../../python-sims/).

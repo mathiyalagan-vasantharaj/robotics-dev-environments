@@ -12,7 +12,7 @@ LEGACY_REPO="${LEGACY_REPO:-$HOME/ros2-subject-containers}"
 LEGACY_HEAD="${LEGACY_HEAD:-d62e1b6}"
 LEGACY_IMAGES="${LEGACY_IMAGES:-ros_adv_humble ros_sim_humble ros_sim_humble_ur_ready ros_sim_humble_ur_gz_ready ros_sim_humble_ur5_path_planning_final slamn1-img}"
 LEGACY_CONTAINERS="${LEGACY_CONTAINERS:-ros_adv_container ros_sim_container slamn1}"
-ROBOTICS_IMAGES="robotics-python-base robotics-mujoco robotics-pybullet robotics-ur5-bench robotics-ros-jazzy-base robotics-ros-jazzy-gazebo"
+ROBOTICS_IMAGES="robotics-python-base robotics-mujoco robotics-pybullet robotics-ur5-bench robotics-gazebo-harmonic robotics-ros-humble-base robotics-ros-humble-gazebo"
 
 fail=0
 ok()   { printf '  OK    %s\n' "$*"; }
