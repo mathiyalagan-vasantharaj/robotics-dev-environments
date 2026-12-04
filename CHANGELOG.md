@@ -12,6 +12,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ### Added
 - `scripts/robotics-env.sh`: one-command launcher for every environment, no Compose needed.
 
+### Fixed
+- Gazebo model-cache volume was root-owned and not writable by `dev`; `/home/dev/.ignition` is now created owned by `dev`, and Compose and the launcher share the volume name `robotics-ign-cache`.
+- The launcher refuses a missing workspace folder instead of letting Docker create it as root.
+
 ## [0.2.0] - 2026-12-05
 
 ### Added
