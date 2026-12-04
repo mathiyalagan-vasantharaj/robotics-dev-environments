@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build robotics-python-base, robotics-mujoco and robotics-pybullet.
+# Build robotics-python-base, robotics-mujoco, robotics-pybullet and robotics-ur5-bench.
 # Only creates NEW images with robotics-* names; never touches existing images or containers.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -10,3 +10,4 @@ UID_ARGS=(--build-arg UID="$(id -u)" --build-arg GID="$(id -g)")
 docker build "${UID_ARGS[@]}" -t robotics-python-base:py3.11-"$DATE" -t robotics-python-base:latest "$ROOT/python-sims/python-base"
 docker build -t robotics-mujoco:3.17.0-"$DATE" -t robotics-mujoco:latest "$ROOT/python-sims/mujoco"
 docker build -t robotics-pybullet:3.2.7-"$DATE" -t robotics-pybullet:latest "$ROOT/python-sims/pybullet"
+docker build -t robotics-ur5-bench:"$DATE" -t robotics-ur5-bench:latest "$ROOT/python-sims/ur5-bench"
