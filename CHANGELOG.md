@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- `scripts/workstation-check.sh`: read-only health check of legacy preservation, images, links, repositories and disk.
+
+## [0.1.0] - 2026-12-04
+
 ### Added (branch feature/reusable-environments)
 - Python simulator images `robotics-python-base`, `robotics-mujoco` (3.17.0), `robotics-pybullet` (3.2.7) with build script, lock files and smoke tests.
 - Jazzy images `robotics-ros-jazzy-base`, `robotics-ros-jazzy-gazebo` with build script and smoke tests (UR5 in Gazebo Harmonic with ros2_control).
