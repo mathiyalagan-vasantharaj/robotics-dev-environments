@@ -1,6 +1,7 @@
 # Compose definition for the robotics-* environments.
 # Requires the Docker Compose v2 plugin (not installed on the reference machine yet).
-# All four images are built and smoke-tested (headless); GUI/GPU use is not yet tested.
+# Humble and python-sims images are built and smoke-tested (headless); Jazzy services are optional
+# (not built on the reference machine). GUI/GPU use is not yet tested.
 name: robotics
 
 x-common: &common
@@ -30,6 +31,28 @@ services:
     image: robotics-pybullet:latest
     container_name: robotics-pybullet-sim
 
+  ros-humble:
+    <<: *common
+    profiles: [ros-humble]
+    image: robotics-ros-humble-base:latest
+    container_name: robotics-ros-humble-dev
+
+  gazebo-humble:
+    <<: *common
+    profiles: [gazebo-humble]
+    image: robotics-ros-humble-gazebo:latest
+    container_name: robotics-gazebo-humble-sim
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - ${ROBOTICS_ROOT:-~/robotics}/projects/ur5-multi-simulator-benchmark:/workspace
+      - robotics-ign-cache:/home/dev/.ignition
+
+  gazebo-bench:
+    <<: *common
+    profiles: [gazebo-bench]
+    image: robotics-gazebo-harmonic:latest
+    container_name: robotics-gazebo-bench
+
   ros-jazzy:
     <<: *common
     profiles: [ros-jazzy]
@@ -40,11 +63,11 @@ services:
       - ${ROBOTICS_ROOT:-~/robotics}/projects/ur5-multi-simulator-benchmark:/workspace
       - robotics-colcon-jazzy:/workspace_build
 
-  gazebo:
+  gazebo-jazzy:
     <<: *common
-    profiles: [gazebo]
+    profiles: [gazebo-jazzy]
     image: robotics-ros-jazzy-gazebo:latest
-    container_name: robotics-gazebo-sim
+    container_name: robotics-gazebo-jazzy-sim
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:ro
       - ${ROBOTICS_ROOT:-~/robotics}/projects/ur5-multi-simulator-benchmark:/workspace
@@ -53,4 +76,5 @@ services:
 
 volumes:
   robotics-colcon-jazzy: {}
+  robotics-ign-cache: {}
   robotics-gz-cache: {}

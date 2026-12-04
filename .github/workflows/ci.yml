@@ -20,3 +20,11 @@ jobs:
         run: ./scripts/build-python-sims.sh
       - name: Smoke tests
         run: ./tests/smoke-test-python-sims.sh
+  humble:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Humble images
+        run: ./scripts/build-humble.sh
+      - name: Smoke tests (ROS 2 Humble, Gazebo Fortress, UR5 with ros2_control)
+        run: ./tests/smoke-test-humble.sh

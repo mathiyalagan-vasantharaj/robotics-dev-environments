@@ -1,6 +1,8 @@
 # Jazzy environment
 
-ROS 2 **Jazzy** + Gazebo **Harmonic** (official pairing, both supported until 2029-05), Ubuntu 24.04 base images. **Built and smoke-tested** on the reference development machine (2026-12-04): `../../tests/smoke-test-jazzy.sh`.
+ROS 2 **Jazzy** + Gazebo **Harmonic** (official pairing, both supported until 2029-05), Ubuntu 24.04 base images.
+
+> **Optional, not built on the reference machine.** ROS 2 Humble is the maintained local distribution ([`../humble/`](../humble/)). These configurations are kept for future use; they were built and passed `../../tests/smoke-test-jazzy.sh` once (2026-12-04). The UR5 benchmark no longer needs them: its Gazebo adapter runs in `robotics-gazebo-harmonic` (Ubuntu 22.04).
 
 | Image | Dockerfile | Contents |
 |---|---|---|
