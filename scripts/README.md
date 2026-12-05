@@ -2,9 +2,9 @@
 
 | Script | Purpose |
 |---|---|
-| `robotics-env.sh` | Start an environment: `list`, or `<environment> [command]` (fresh `--rm` container; no Compose needed) |
-| `build-humble.sh` | Build `robotics-ros-humble-base` and `robotics-ros-humble-gazebo` |
-| `build-python-sims.sh` | Build `robotics-python-base`, `-mujoco`, `-pybullet`, `-ur5-bench`, `-gazebo-harmonic` |
+| `robotics-env.sh` | Launcher: `list`, `status`, `[--gpu] <env> [command]`, `start`/`shell`/`stop <env>` (no Compose needed; `--help` for details) |
+| `build-humble.sh` | Build `robotics-ros-humble-base`, `-gazebo`, `-nav` |
+| `build-python-sims.sh` | Build `robotics-python-base`, `-mujoco`, `-pybullet`, `-ur5-bench`, `-gazebo-harmonic`, `-vision-rl` (`WITH_VISION_RL=0` skips it) |
 | `build-jazzy.sh` | Optional: build the ROS 2 Jazzy images (not used on the reference machine) |
 | `env-check.sh` | Report user, Python, simulator and ROS versions, GPU and display inside a container (installed as `env-check` in every image) |
 | `x11-allow.sh` | Allow containers running as your user to use the X11 display |

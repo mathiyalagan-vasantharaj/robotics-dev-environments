@@ -10,11 +10,19 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - README rewritten as a getting-started guide.
 
 ### Added
-- `scripts/robotics-env.sh`: one-command launcher for every environment, no Compose needed.
+- `scripts/robotics-env.sh`: launcher for every environment, no Compose needed: `list`, `status`, interactive runs, `start`/`shell`/`stop`, `--gpu`, persistent cache volumes, `/dev/dri` passthrough. Only stops containers it created (label `org.robotics.launcher`).
+- `robotics-ros-humble-nav`: Nav2, SLAM Toolbox, Cartographer, robot_localization, TurtleBot3, Gazebo Classic; smoke test runs the TurtleBot3 world headless.
+- `compose.gpu.yaml`: optional NVIDIA GPU override; `nav` Compose service.
+- `robotics-vision-rl` is built by `build-python-sims.sh` (skip with `WITH_VISION_RL=0`) and smoke-tested.
+
+### Changed (environments)
+- `robotics-ros-humble-gazebo` includes PyBullet 3.2.7 for scripts that load ROS-packaged meshes.
+- `workstation-check.sh` checks the kept project environments and archive checksums.
 
 ### Fixed
 - Gazebo model-cache volume was root-owned and not writable by `dev`; `/home/dev/.ignition` is now created owned by `dev`, and Compose and the launcher share the volume name `robotics-ign-cache`.
 - The launcher refuses a missing workspace folder instead of letting Docker create it as root.
+- `compose.yaml` volume lists were nested (invalid for Compose); CI now checks both Compose files.
 
 ## [0.2.0] - 2026-12-05
 
