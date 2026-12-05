@@ -1,0 +1,30 @@
+# Optional Docker Compose alternative to ./run.sh (needs the docker-compose-v2 plugin). Use one or the other.
+#   docker compose up -d      docker compose exec robotics-humble bash      docker compose stop
+name: robotics-humble
+services:
+  robotics-humble:
+    image: robotics-humble:latest
+    build: { context: ., args: { UID: "${UID:-1000}", GID: "${GID:-1000}" } }
+    container_name: robotics-humble
+    user: "${UID:-1000}:${GID:-1000}"
+    init: true
+    network_mode: host
+    ipc: host
+    shm_size: 2gb
+    restart: "no"
+    command: ["sleep", "infinity"]
+    devices: ["/dev/dri:/dev/dri"]
+    labels: { org.robotics.launcher: compose }
+    environment: { DISPLAY: "${DISPLAY:-:0}", QT_X11_NO_MITSHM: "1", PYTEST_ADDOPTS: "-p no:anyio" }
+    working_dir: /workspace
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - ${HOME}/robotics:/workspace
+      - ${HOME}/robotics/turtlebot3-nav2-slam-rl/ws_slam:/ws_slam
+      - robotics-ign-cache:/home/dev/.ignition
+      - robotics-gazebo-classic-cache:/home/dev/.gazebo
+    # NVIDIA GPU (needs the NVIDIA Container Toolkit): uncomment
+    # gpus: all
+volumes:
+  robotics-ign-cache: { name: robotics-ign-cache }
+  robotics-gazebo-classic-cache: { name: robotics-gazebo-classic-cache }

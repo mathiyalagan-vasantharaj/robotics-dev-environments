@@ -2,16 +2,12 @@
 
 | Script | Purpose |
 |---|---|
-| `robotics-env.sh` | Launcher: `list`, `status`, `[--gpu] <env> [command]`, `start`/`shell`/`stop <env>` (no Compose needed; `--help` for details) |
-| `build-humble.sh` | Build `robotics-ros-humble-base`, `-gazebo`, `-nav` |
-| `build-python-sims.sh` | Build `robotics-python-base`, `-mujoco`, `-pybullet`, `-ur5-bench`, `-gazebo-harmonic`, `-vision-rl` (`WITH_VISION_RL=0` skips it) |
-| `build-jazzy.sh` | Optional: build the ROS 2 Jazzy images (not used on the reference machine) |
-| `env-check.sh` | Report user, Python, simulator and ROS versions, GPU and display inside a container (installed as `env-check` in every image) |
-| `x11-allow.sh` | Allow containers running as your user to use the X11 display |
-| `workstation-check.sh` | Read-only health check (see below) |
+| `workstation-check.sh` | Read-only health check: environment folders, images, workspace symlinks, Git state, archive checksums, disk. Exits 1 if a check fails |
 
-Build scripts only create or retag `robotics-*` images; no script removes, rebuilds or renames an existing (legacy) image or container.
+Environment scripts live in each environment folder (`robotics-humble/`, `px4-sitl/`): `run.sh` (enter, start, exec,
+stop, recreate, status) and `build.sh`. `../deploy.sh` copies the folders to `~` and installs `robotics`, `px4`,
+`robotics-stop`, `px4-stop`. No script removes images or volumes; `run.sh` only stops or recreates the container it
+created (label `org.robotics.launcher=robotics-env`).
 
-## `workstation-check.sh`
-
-Read-only health check: legacy Humble images, containers, bind-mount sources and frozen checkout; `robotics-*` images; workspace symlinks; Git repository state; disk. Exits 1 if a preservation check fails. Defaults match the reference development machine; override with `ROBOTICS_ROOT`, `LEGACY_REPO`, `LEGACY_HEAD`, `LEGACY_IMAGES`, `LEGACY_CONTAINERS`.
+Tests (`../tests`): `smoke-test-robotics-humble.sh`, `smoke-test-px4-sitl.sh` (needs `~/PX4-Autopilot` and
+`~/robotics/px4_ros2_ws`), `smoke-test-isaac-ros2.sh` (native Isaac Sim), `check-dockerfiles.py`.

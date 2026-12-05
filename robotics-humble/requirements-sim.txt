@@ -1,0 +1,5 @@
+# Research simulators in robotics-humble (Python 3.10, system site-packages, so ROS 2 nodes can import them).
+# Installed with -c constraints.txt. Exact resolved versions: /opt/robotics/manifest/pip-freeze.txt in the image.
+mujoco==3.17.0
+pybullet==3.2.7
+gymnasium>=1.0,<2

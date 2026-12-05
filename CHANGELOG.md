@@ -5,6 +5,57 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## [Unreleased]
 
 ### Changed
+- robotics-humble: `PYTEST_ADDOPTS=-p no:anyio` (anyio, pulled in by jupyterlab, registers a pytest plugin that needs
+  pytest >= 7; Ubuntu 22.04 ships 6.2.5, so pytest crashed at startup). TurtleBot3 workspace bind-mounted at
+  `/ws_slam`, the path its scripts and hunav_ws build use.
+
+### Fixed
+- `groups: cannot find name for group ID 110`: `run.sh` now names the host groups it passes in (render, video,
+  dialout) inside the container, also for existing containers.
+### Added
+- `px4-sitl/px4-sim`: one command inside px4-sitl that starts the XRCE agent and `make px4_sitl gz_x500`
+  (bind-mounted to /usr/local/bin/px4-sim; no image rebuild).
+
+### Changed: flat ~/robotics
+- Both containers mount `~/robotics` itself at `/workspace` (no `projects/` level). `workstation-check.sh` now checks
+  the final layout (folders, images, containers, commands) instead of archive and legacy-checkout preservation.
+
+### Changed: one self-contained folder per environment
+- `robotics-humble/` and `px4-sitl/` are complete build contexts (Dockerfile, `environment.conf`, `run.sh`, `build.sh`,
+  `compose.yml`, configs); `deploy.sh` copies them to `~/robotics-humble` and `~/px4-sitl` and installs `robotics`,
+  `px4`, `robotics-stop`, `px4-stop`. Removed the shared launcher `scripts/robotics-env.sh`, `scripts/build.sh`,
+  `scripts/install-commands.sh`, `scripts/x11-allow.sh` and the root Compose files.
+- Projects and ROS 2 workspaces are both under `~/robotics/projects` (mounted at `/workspace`); the separate
+  `/workspaces` mount is gone. Jazzy folders are self-contained too (`jazzy/build.sh`).
+
+### Changed: two-environment architecture
+- **`robotics-humble`** (one image) replaces `robotics-ros-humble-base`, `-gazebo`, `-nav`, `robotics-vision-rl` and the
+  standalone `robotics-python-base`, `-mujoco`, `-pybullet` images: ROS 2 Humble, Fortress + Classic, MoveIt 2, UR, Nav2,
+  SLAM, TurtleBot3, MuJoCo 3.17.0, PyBullet 3.2.7, PyTorch (`TORCH_VARIANT=cu126|cpu|none`), SB3. pip is constrained to
+  numpy 1.21.5 and setuptools < 80 so the Humble apt packages and colcon keep working.
+- **`px4-sitl`**: built from `ros:humble` (no Fortress inside), Gazebo Harmonic + `ros-humble-ros-gzharmonic-bridge`,
+  PX4 toolchain, Micro XRCE-DDS Agent v2.4.2 built on Humble's Fast DDS 2.6 (the agent's superbuild branch no longer
+  exists upstream), `PX4_PARAM_UXRCE_DDS_PTCFG=1` so PX4 topics reach localhost-only ROS 2 nodes.
+- `extras/ur5-bench` is self-contained (Python 3.11 + the benchmark's lock file); `extras/gazebo-harmonic` unchanged.
+- Launcher: environments `robotics-humble`, `px4-sitl` (old names are aliases), `-e VAR=value`, `~/robotics/workspaces`
+  mounted at `/workspaces`, top-level workspace symlink targets mounted so symlinked projects resolve.
+- `scripts/build.sh` replaces `build-humble.sh` and `build-python-sims.sh`; Compose files renamed to `docker-compose.yml`
+  / `docker-compose.gpu.yml` with the two services; CI builds both environments.
+- Docs: `ARCHITECTURE.md`, `COMPATIBILITY_MATRIX.md`, `INSTALLATION.md`, `TROUBLESHOOTING.md` replace
+  `workstation-layout.md` and `compatibility-matrix.md`; legacy `environments/humble/ros_adv|ros_sim` Dockerfiles removed
+  (still in Git history and in the `ros2-subject-containers` repository).
+
+### Changed: exactly two images and two persistent containers
+- Removed `extras/` (ur5-bench, gazebo-harmonic) and dated image tags; `scripts/build.sh` builds only `:latest`.
+- `robotics-env enter|start` keep one persistent container per environment; `recreate` replaces it; `status` lists stopped ones.
+- `scripts/install-commands.sh`: `robotics`, `px4`, `robotics-stop`, `px4-stop` (GPU, X11, mounts configured).
+
+### Added
+- `tests/smoke-test-px4-sitl.sh` (build, x500 takeoff, ROS 2 across containers), `tests/smoke-test-isaac-ros2.sh`.
+
+## [Unreleased before the two-environment change]
+
+### Changed
 - All images build with the repository root as context; one shared `scripts/env-check.sh` instead of four copies. CI checks every Dockerfile `COPY` source.
 - Design documentation consolidated into `docs/workstation-layout.md`; the Jazzy-era `architecture.md`, `docker-design.md` and `coexistence.md` were removed (see tag v0.1.0).
 - README rewritten as a getting-started guide.

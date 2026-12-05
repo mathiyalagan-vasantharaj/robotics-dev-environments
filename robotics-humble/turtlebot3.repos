@@ -1,0 +1,21 @@
+# TurtleBot3 sources (ROBOTIS, humble branches) for when you need to modify them; the binary packages are
+# already in robotics-humble. Usage inside the environment:
+#   mkdir -p /workspace/tb3_ws/src && cd /workspace/tb3_ws && cp ~/robotics-humble/turtlebot3.repos . (on the host) && vcs import src < turtlebot3.repos
+#   rosdep install --from-paths src --ignore-src -y && colcon build --symlink-install
+repositories:
+  turtlebot3:
+    type: git
+    url: https://github.com/ROBOTIS-GIT/turtlebot3.git
+    version: humble
+  turtlebot3_msgs:
+    type: git
+    url: https://github.com/ROBOTIS-GIT/turtlebot3_msgs.git
+    version: humble
+  turtlebot3_simulations:
+    type: git
+    url: https://github.com/ROBOTIS-GIT/turtlebot3_simulations.git
+    version: humble
+  DynamixelSDK:
+    type: git
+    url: https://github.com/ROBOTIS-GIT/DynamixelSDK.git
+    version: humble

@@ -1,0 +1,6 @@
+# Pins that protect the ROS 2 Humble apt packages from pip upgrades (applied to every pip install in the image).
+# numpy < 2: Humble's compiled Python message modules are built against numpy 1.x (1.21); any 1.x release runs
+#            them. (robotics-humble pins exactly 1.21.5 because its apt SciPy 1.8 also needs < 1.25.)
+# setuptools < 80: colcon-core requirement.
+numpy<2
+setuptools<80
