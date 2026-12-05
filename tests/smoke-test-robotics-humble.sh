@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
-# Smoke tests for the NEW Humble images (robotics-ros-humble-*; legacy images are not used). Throw-away containers (no network, no host mounts),
-# always stopped and removed on exit. Every step has a timeout.
+# Smoke tests for robotics-humble (ROS 2 Humble, Gazebo Fortress/Classic, MoveIt 2/UR, Nav2/SLAM, TurtleBot3,
+# MuJoCo, PyBullet, PyTorch).
+# Throw-away containers (no network, no host mounts), always stopped and removed on exit. Every step has a timeout.
+# Usage: tests/smoke-test-ros-humble.sh [image]   (default robotics-humble:latest)
 # shellcheck disable=SC2016  # commands are expanded inside the container
 set -euo pipefail
+IMG="${1:-robotics-humble:latest}"
 C=""
 cleanup() { if [ -n "$C" ]; then docker stop -t 3 "$C" >/dev/null 2>&1 || true; fi; }
 trap cleanup EXIT
 start() { C=$1; docker run -d --rm --network none --name "$1" "$2" sleep 600 >/dev/null; }
 X() { docker exec "$C" bash -c "source /opt/ros/humble/setup.bash; $1"; }
 
-echo "== robotics-ros-humble-base"
-start robotics-ros-humble-test robotics-ros-humble-base:latest
+echo "== $IMG: ROS 2 core"
+start robotics-ros-humble-test "$IMG"
 X 'env-check'
-X 'for p in moveit_ros_move_group controller_manager joint_trajectory_controller ur_description ur_moveit_config cv_bridge; do
+X 'for p in rviz2 rqt_gui moveit_ros_move_group controller_manager joint_trajectory_controller ur_description ur_moveit_config ur_robot_driver cv_bridge teleop_twist_keyboard; do
      ros2 pkg prefix "$p" >/dev/null 2>&1 || { echo "FAIL missing $p"; exit 1; }; done; echo "PASS packages present"'
+X 'command -v colcon rosdep vcs gdb >/dev/null && sudo -n true && echo "PASS colcon, rosdep, vcstool, gdb, sudo"'
 X 'xacro "$(ros2 pkg prefix ur_description)/share/ur_description/urdf/ur.urdf.xacro" ur_type:=ur5 name:=ur5 > /tmp/ur5.urdf
    n=$(grep -c "type=\"revolute\"" /tmp/ur5.urdf); [ "$n" = 6 ] && echo "PASS UR5 URDF generated: $n revolute joints" || { echo "FAIL joints=$n"; exit 1; }'
 X 'timeout 30 python3 - <<PY
@@ -28,10 +32,37 @@ while not got and time.time() - t0 < 20:
 assert got, "no message received"
 import os; print("PASS ROS 2 pub/sub on domain", os.environ.get("ROS_DOMAIN_ID"))
 PY'
-cleanup; C=""
+echo "== $IMG: MuJoCo, PyBullet, PyTorch next to ROS 2 (one Python 3.10, numpy pinned for the apt packages)"
+X 'timeout 120 python3 - <<PY
+import numpy, scipy, rclpy, cv_bridge, cv2, mujoco, pybullet as p, pybullet_data, gymnasium
+assert numpy.__version__ == "1.21.5", numpy.__version__
+xml = """<mujoco><worldbody><geom type="plane" size="1 1 .1"/>
+<body pos="0 0 1"><freejoint/><geom type="box" size=".1 .1 .1" mass="1"/></body></worldbody></mujoco>"""
+m = mujoco.MjModel.from_xml_string(xml); d = mujoco.MjData(m)
+for _ in range(2000): mujoco.mj_step(m, d)
+assert abs(d.qpos[2] - 0.1) < 1e-3, d.qpos[2]
+r = mujoco.Renderer(m, 64, 64); r.update_scene(d); img = r.render()
+print(f"PASS MuJoCo {mujoco.__version__}: box rests at z = {d.qpos[2]:.3f} m, EGL offscreen render {img.shape}")
+p.connect(p.DIRECT); p.setAdditionalSearchPath(pybullet_data.getDataPath()); p.setGravity(0, 0, -9.81)
+p.loadURDF("plane.urdf"); kuka = p.loadURDF("kuka_iiwa/model.urdf", useFixedBase=True)
+for j in range(7): p.setJointMotorControl2(kuka, j, p.POSITION_CONTROL, targetPosition=0.3)
+for _ in range(1000): p.stepSimulation()
+err = max(abs(p.getJointState(kuka, j)[0] - 0.3) for j in range(7))
+assert err < 1e-3, err
+print(f"PASS PyBullet: KUKA iiwa joints reach target (max error {err:.5f} rad)")
+env = gymnasium.make("CartPole-v1"); env.reset(seed=0); env.step(0)
+print(f"PASS rclpy, cv_bridge, OpenCV {cv2.__version__}, SciPy {scipy.__version__}, Gymnasium {gymnasium.__version__} import together; numpy {numpy.__version__}")
+try:
+    import torch, stable_baselines3
+    x = torch.randn(64, 64); assert torch.allclose(x @ torch.eye(64), x)
+    print(f"PASS PyTorch {torch.__version__} (CUDA build {torch.version.cuda}, GPU visible: {torch.cuda.is_available()}), SB3 {stable_baselines3.__version__}")
+except ImportError:
+    print("SKIP PyTorch (image built with TORCH_VARIANT=none)")
+PY'
+X 'cd /tmp && mkdir -p ws/src && cd ws && ros2 pkg create --build-type ament_python --dependencies rclpy -- demo_py >/dev/null && mv demo_py src/ \
+   && colcon build > /tmp/colcon.log 2>&1 && test -d install-humble/demo_py && echo "PASS colcon build (ament_python, setuptools pinned) into install-humble" || { tail -20 /tmp/colcon.log; exit 1; }'
 
-echo "== robotics-ros-humble-gazebo"
-start robotics-gazebo-humble-test robotics-ros-humble-gazebo:latest
+echo "== $IMG: Gazebo Fortress + UR5 (ros_gz, ign_ros2_control)"
 X 'echo "Gazebo Fortress $(ign gazebo --versions)"; timeout 60 ign gazebo -s -r --iterations 2000 empty.sdf >/dev/null 2>&1 && echo "PASS ign gazebo (Fortress) headless: 2000 iterations"'
 X 'ros2 launch ur_simulation_gz ur_sim_control.launch.py ur_type:=ur5 gazebo_gui:=false launch_rviz:=false > /tmp/launch.log 2>&1 &'
 X 'for i in $(seq 1 45); do timeout 10 ros2 control list_controllers 2>/dev/null | grep -qE "(scaled_)?joint_trajectory_controller.*active" && break; sleep 2; done
@@ -63,14 +94,18 @@ print(f"PASS UR5 trajectory executed in Gazebo Fortress: max final error {err:.5
 PY'
 cleanup; C=""
 
-echo "== robotics-ros-humble-nav"
-start robotics-ros-humble-nav-test robotics-ros-humble-nav:latest
+echo "== $IMG: TurtleBot3, Gazebo Classic, Nav2, SLAM"
+start robotics-ros-humble-nav-test "$IMG"
 X 'for p in nav2_bringup slam_toolbox cartographer_ros robot_localization turtlebot3_gazebo gazebo_ros; do
      ros2 pkg prefix "$p" >/dev/null 2>&1 || { echo "FAIL missing $p"; exit 1; }; done; echo "PASS packages present (Nav2, SLAM, Cartographer, TurtleBot3, gazebo_ros)"'
 X 'export GAZEBO_MODEL_DATABASE_URI=""; . /usr/share/gazebo/setup.sh
    (timeout 60 ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py > /tmp/tb3.log 2>&1 &)
    timeout 50 ros2 topic echo --once /odom nav_msgs/msg/Odometry > /tmp/odom.txt 2>&1 \
      && echo "PASS TurtleBot3 simulated in Gazebo Classic (headless): /odom received" \
-     || { echo "FAIL no /odom"; tail -20 /tmp/tb3.log; exit 1; }'
+     || { echo "FAIL no /odom"; tail -20 /tmp/tb3.log; exit 1; }
+   (timeout 45 ros2 launch slam_toolbox online_async_launch.py use_sim_time:=true > /tmp/slam.log 2>&1 &)
+   timeout 40 ros2 topic echo --once /map nav_msgs/msg/OccupancyGrid --field info > /tmp/map.txt 2>&1 \
+     && echo "PASS SLAM Toolbox built a map from the simulated TurtleBot3 LiDAR: $(grep -E "width|height" /tmp/map.txt | tr -s " \n" " ")" \
+     || { echo "FAIL no /map"; tail -20 /tmp/slam.log; exit 1; }'
 cleanup; C=""
-echo "ALL HUMBLE SMOKE TESTS PASSED"
+echo "ALL ROBOTICS-HUMBLE SMOKE TESTS PASSED ($IMG)"
