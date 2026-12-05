@@ -1,0 +1,12 @@
+# NVIDIA GPU override (needs the NVIDIA Container Toolkit on the host, see docs/gpu-and-gui.md):
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d robotics-humble
+x-gpu: &gpu
+  gpus: all
+  environment:
+    NVIDIA_DRIVER_CAPABILITIES: all
+    __NV_PRIME_RENDER_OFFLOAD: "1"          # hybrid laptops: render on the NVIDIA GPU
+    __GLX_VENDOR_LIBRARY_NAME: nvidia
+services:
+  robotics-humble: *gpu
+  px4-sitl: *gpu
+  gazebo-python: *gpu

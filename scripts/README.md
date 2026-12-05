@@ -2,16 +2,15 @@
 
 | Script | Purpose |
 |---|---|
-| `robotics-env.sh` | Launcher: `list`, `status`, `[--gpu] <env> [command]`, `start`/`shell`/`stop <env>` (no Compose needed; `--help` for details) |
-| `build-humble.sh` | Build `robotics-ros-humble-base`, `-gazebo`, `-nav` |
-| `build-python-sims.sh` | Build `robotics-python-base`, `-mujoco`, `-pybullet`, `-ur5-bench`, `-gazebo-harmonic`, `-vision-rl` (`WITH_VISION_RL=0` skips it) |
-| `build-jazzy.sh` | Optional: build the ROS 2 Jazzy images (not used on the reference machine) |
-| `env-check.sh` | Report user, Python, simulator and ROS versions, GPU and display inside a container (installed as `env-check` in every image) |
+| `robotics-env.sh` | Launcher: `list`, `status`, `[--gpu] [-e VAR=value] <env> [command]`, `start`/`shell`/`stop <env>` for `robotics-humble` and `px4-sitl` (no Compose needed; `--help`) |
+| `build.sh` | Build `robotics-humble` and `px4-sitl` (default), single environments, or `all` (+ extras `ur5-benchmark`, `gazebo-python`); `TORCH_VARIANT=cpu\|none` for a smaller robotics-humble |
+| `build-jazzy.sh` | Optional: ROS 2 Jazzy images (not used on the reference machine) |
+| `env-check.sh` | Versions, GPU and display inside a container (installed as `env-check` in every image) |
 | `x11-allow.sh` | Allow containers running as your user to use the X11 display |
-| `workstation-check.sh` | Read-only health check (see below) |
+| `workstation-check.sh` | Read-only health check: kept images, environment images, workspace symlinks, Git state, archive checksums, disk. Exits 1 if a preservation check fails |
 
-Build scripts only create or retag `robotics-*` images; no script removes, rebuilds or renames an existing (legacy) image or container.
+Build scripts only create or retag images; no script removes images, containers or volumes. The launcher only stops
+containers it created (label `org.robotics.launcher=robotics-env`).
 
-## `workstation-check.sh`
-
-Read-only health check: legacy Humble images, containers, bind-mount sources and frozen checkout; `robotics-*` images; workspace symlinks; Git repository state; disk. Exits 1 if a preservation check fails. Defaults match the reference development machine; override with `ROBOTICS_ROOT`, `LEGACY_REPO`, `LEGACY_HEAD`, `LEGACY_IMAGES`, `LEGACY_CONTAINERS`.
+Tests (`../tests`): `smoke-test-robotics-humble.sh`, `smoke-test-px4-sitl.sh` (needs the PX4 source and
+`~/robotics/workspaces/px4_ros2_ws`), `smoke-test-isaac-ros2.sh` (native Isaac Sim), `check-dockerfiles.py`.

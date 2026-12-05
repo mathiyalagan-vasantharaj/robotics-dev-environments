@@ -10,9 +10,10 @@ export GIT_OPTIONAL_LOCKS=0
 ROOT="${ROBOTICS_ROOT:-$HOME/robotics}"
 LEGACY_REPO="${LEGACY_REPO:-$HOME/ros2-subject-containers}"
 LEGACY_HEAD="${LEGACY_HEAD:-d62e1b6}"
-LEGACY_IMAGES="${LEGACY_IMAGES:-slamn1-img neurobo_sims}"
-LEGACY_CONTAINERS="${LEGACY_CONTAINERS:-slamn1}"
-ROBOTICS_IMAGES="robotics-ros-humble-base robotics-ros-humble-gazebo robotics-ros-humble-nav robotics-python-base robotics-mujoco robotics-pybullet robotics-gazebo-harmonic robotics-ur5-bench robotics-vision-rl"
+LEGACY_IMAGES="${LEGACY_IMAGES:-neurobo_sims}"          # used by projects/isaac-sim-capture (its run.sh)
+LEGACY_CONTAINERS="${LEGACY_CONTAINERS:-}"
+MAIN_IMAGES="robotics-humble px4-sitl"                    # the two main environments
+EXTRA_IMAGES="robotics-ur5-bench robotics-gazebo-harmonic" # project-specific extras
 ARCHIVE="${ROBOTICS_ARCHIVE:-$HOME/robotics-archive}"
 
 fail=0
@@ -42,12 +43,12 @@ else
   bad "legacy repo $LEGACY_REPO missing"
 fi
 
-echo "== robotics-* images"
-for i in $ROBOTICS_IMAGES; do
+echo "== Environment images"
+for i in $MAIN_IMAGES $EXTRA_IMAGES; do
   if docker image inspect "$i:latest" >/dev/null 2>&1; then
     ok "$i:latest $(docker image inspect -f '{{.Id}}' "$i:latest" | cut -c8-19)"
   else
-    warn "$i:latest not built (see README for the build script)"
+    warn "$i:latest not built (scripts/build.sh)"
   fi
 done
 left=$(docker ps -a --filter label=org.robotics.launcher --format '{{.Names}} ({{.Status}})')
@@ -77,7 +78,7 @@ done < <(find "$ARCHIVE" -maxdepth 2 -name SHA256SUMS -print0 2>/dev/null | sort
 echo "== Disk"
 avail=$(df -BG --output=avail "$HOME" | tail -1 | tr -dc 0-9)
 if [ "$avail" -ge 50 ]; then ok "${avail} GB free in $HOME"; else warn "only ${avail} GB free in $HOME"; fi
-docker system df --format 'INFO  docker {{.Type}}: {{.Size}} ({{.Reclaimable}} reclaimable, includes legacy items: do not prune)' 2>/dev/null | sed 's/^/  /'
+docker system df --format 'INFO  docker {{.Type}}: {{.Size}} ({{.Reclaimable}} reclaimable, includes non-robotics items: do not prune)' 2>/dev/null | sed 's/^/  /'
 
 echo
 if [ "$fail" -eq 0 ]; then echo "RESULT: all preservation checks passed"; else echo "RESULT: preservation check FAILED (see FAIL lines)"; fi
