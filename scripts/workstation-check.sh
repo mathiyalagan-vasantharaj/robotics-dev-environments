@@ -12,7 +12,7 @@ LEGACY_REPO="${LEGACY_REPO:-$HOME/ros2-subject-containers}"
 LEGACY_HEAD="${LEGACY_HEAD:-d62e1b6}"
 LEGACY_IMAGES="${LEGACY_IMAGES:-}"
 LEGACY_CONTAINERS="${LEGACY_CONTAINERS:-}"
-MAIN_IMAGES="robotics-humble px4-sitl"                    # the two main environments
+MAIN_IMAGES="robotics-humble px4-sitl"                    # the two environments (~/robotics-humble, ~/px4-sitl)
 EXTRA_IMAGES=""
 ARCHIVE="${ROBOTICS_ARCHIVE:-$HOME/robotics-archive}"
 
@@ -43,6 +43,10 @@ else
   bad "legacy repo $LEGACY_REPO missing"
 fi
 
+echo "== Environment folders"
+for e in robotics-humble px4-sitl; do
+  if [ -x "$HOME/$e/run.sh" ] && [ -f "$HOME/$e/Dockerfile" ]; then ok "$HOME/$e"; else bad "$HOME/$e missing (run deploy.sh)"; fi
+done
 echo "== Environment images"
 for i in $MAIN_IMAGES $EXTRA_IMAGES; do
   if docker image inspect "$i:latest" >/dev/null 2>&1; then
@@ -67,7 +71,7 @@ while IFS= read -r -d '' g; do
   sync=$(git -C "$r" rev-list --left-right --count "@{upstream}...HEAD" 2>/dev/null | awk '{print "behind " $1 ", ahead " $2}')
   msg="${r#"$ROOT"/}: branch $br, ${sync:-no upstream}, $dirty uncommitted"
   if [ "$dirty" -eq 0 ]; then ok "$msg"; else warn "$msg"; fi
-done < <(find "$ROOT/environments" "$ROOT/projects" -maxdepth 2 -name .git -print0 2>/dev/null | sort -z)
+done < <(find "$ROOT/projects" -maxdepth 2 -name .git -print0 2>/dev/null | sort -z)
 
 echo "== Archives in $ARCHIVE"
 while IFS= read -r -d '' s; do

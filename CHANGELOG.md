@@ -4,6 +4,14 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Changed: one self-contained folder per environment
+- `robotics-humble/` and `px4-sitl/` are complete build contexts (Dockerfile, `environment.conf`, `run.sh`, `build.sh`,
+  `compose.yml`, configs); `deploy.sh` copies them to `~/robotics-humble` and `~/px4-sitl` and installs `robotics`,
+  `px4`, `robotics-stop`, `px4-stop`. Removed the shared launcher `scripts/robotics-env.sh`, `scripts/build.sh`,
+  `scripts/install-commands.sh`, `scripts/x11-allow.sh` and the root Compose files.
+- Projects and ROS 2 workspaces are both under `~/robotics/projects` (mounted at `/workspace`); the separate
+  `/workspaces` mount is gone. Jazzy folders are self-contained too (`jazzy/build.sh`).
+
 ### Changed: two-environment architecture
 - **`robotics-humble`** (one image) replaces `robotics-ros-humble-base`, `-gazebo`, `-nav`, `robotics-vision-rl` and the
   standalone `robotics-python-base`, `-mujoco`, `-pybullet` images: ROS 2 Humble, Fortress + Classic, MoveIt 2, UR, Nav2,

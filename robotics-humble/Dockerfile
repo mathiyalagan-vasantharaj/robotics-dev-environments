@@ -45,7 +45,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # 1.21 and setuptools < 80 that ROS 2 Humble and colcon need). TORCH_VARIANT: cu126 (CUDA 12.6 wheels, default; the
 # wheels carry the CUDA runtime, the host needs only the NVIDIA driver >= 560), cpu (smaller) or none (no ML layer).
 ARG TORCH_VARIANT=cu126
-COPY robotics-humble/constraints.txt robotics-humble/requirements-sim.txt robotics-humble/requirements-ml.txt /opt/robotics/pip/
+COPY constraints.txt requirements-sim.txt requirements-ml.txt /opt/robotics/pip/
 RUN pip3 install --no-cache-dir -c /opt/robotics/pip/constraints.txt -r /opt/robotics/pip/requirements-sim.txt
 RUN if [ "${TORCH_VARIANT}" != none ]; then \
         pip3 install --no-cache-dir -c /opt/robotics/pip/constraints.txt \
@@ -74,8 +74,8 @@ RUN if id ubuntu >/dev/null 2>&1; then userdel -r ubuntu; fi \
         >> /etc/bash.bashrc \
     && dpkg-query -W > /opt/robotics/manifest/dpkg.txt && mv /tmp/pip-freeze.txt /opt/robotics/manifest/pip-freeze.txt
 
-COPY scripts/env-check.sh /usr/local/bin/env-check
-COPY robotics-humble/colcon-defaults.yaml /opt/robotics/colcon-defaults.yaml
+COPY env-check.sh /usr/local/bin/env-check
+COPY colcon-defaults.yaml /opt/robotics/colcon-defaults.yaml
 RUN chmod 0755 /usr/local/bin/env-check && chmod 0644 /opt/robotics/colcon-defaults.yaml
 
 LABEL org.opencontainers.image.title="robotics-humble" \

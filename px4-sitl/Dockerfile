@@ -37,8 +37,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
 
 # PX4 build/SITL Python dependencies, guarded by px4-sitl/constraints.txt (numpy < 2 for ROS 2 Humble's compiled
 # message modules; setuptools < 80 for colcon).
-COPY px4-sitl/constraints.txt /opt/robotics/pip/constraints.txt
-COPY px4-sitl/requirements.txt /opt/robotics/pip/requirements-px4.txt
+COPY constraints.txt /opt/robotics/pip/constraints.txt
+COPY requirements.txt /opt/robotics/pip/requirements-px4.txt
 RUN pip3 install --no-cache-dir -c /opt/robotics/pip/constraints.txt -r /opt/robotics/pip/requirements-px4.txt mavproxy \
     && python3 -c "import numpy, setuptools; assert numpy.__version__ < '2', numpy.__version__; assert int(setuptools.__version__.split('.')[0]) < 80"
 
@@ -62,8 +62,8 @@ RUN if id ubuntu >/dev/null 2>&1; then userdel -r ubuntu; fi \
     && printf '%s\n' 'source /opt/ros/humble/setup.bash' >> /etc/bash.bashrc \
     && dpkg-query -W > /opt/robotics/manifest/dpkg.txt && pip3 freeze > /opt/robotics/manifest/pip-freeze.txt
 
-COPY scripts/env-check.sh /usr/local/bin/env-check
-COPY robotics-humble/colcon-defaults.yaml /opt/robotics/colcon-defaults.yaml
+COPY env-check.sh /usr/local/bin/env-check
+COPY colcon-defaults.yaml /opt/robotics/colcon-defaults.yaml
 RUN chmod 0755 /usr/local/bin/env-check && chmod 0644 /opt/robotics/colcon-defaults.yaml
 
 # ROS 2: same domain and localhost-only discovery as robotics-humble and native Isaac Sim.

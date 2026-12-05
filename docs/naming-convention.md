@@ -1,13 +1,13 @@
 # Naming convention for Docker resources
 
 ## The two main environments
-| Environment (launcher / Compose) | Image | Container |
+| Environment (folder) | Image | Container |
 |---|---|---|
-| `robotics-humble` | `robotics-humble:latest` | `robotics-humble` (persistent) |
-| `px4-sitl` | `px4-sitl:latest` | `px4-sitl` (persistent) |
+| `~/robotics-humble` | `robotics-humble:latest` | `robotics-humble` (persistent) |
+| `~/px4-sitl` | `px4-sitl:latest` | `px4-sitl` (persistent) |
 
 These two names were chosen by the user and intentionally break the old `robotics-` prefix rule for `px4-sitl`.
-Everything created by this repository is labelled instead: launcher containers carry `org.robotics.launcher=robotics-env`,
+Everything created by this repository is labelled instead: containers created by `run.sh` carry `org.robotics.launcher=robotics-env`,
 Compose containers `org.robotics.launcher=compose`. `docker ps -a --filter label=org.robotics.launcher` lists them all.
 
 ## Other resources

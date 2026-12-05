@@ -1,16 +1,16 @@
 # PX4 SITL, Micro XRCE-DDS and ROS 2
 
-The PX4 source tree stays on the host (your branches, board configs and submodules). `robotics-env px4-sitl` mounts it at
+The PX4 source tree stays on the host (your branches, board configs and submodules). `px4` mounts it at
 `/px4` and puts the container's `build/` folder into the named volume `robotics-px4-build`, so a container build never
 overwrites the host's `build/` and the host tree is otherwise only read. `GIT_SUBMODULES_ARE_EVIL=1` stops the PX4 build
 from running `git submodule update` in your checkout; initialise submodules on the host (`git submodule update --init --recursive`).
 
 ```bash
-export PX4_DIR=~/PX4-Autopilot          # default: ~/robotics/simulators/px4-autopilot
-robotics-env start px4-sitl
-robotics-env shell px4-sitl
+export PX4_DIR=~/PX4-Autopilot          # default: ~/PX4-Autopilot
+px4
+px4
 make px4_sitl                            # first build: a few minutes; ccache volume makes rebuilds fast
-HEADLESS=1 make px4_sitl gz_x500         # SITL with Gazebo Harmonic (omit HEADLESS for the GUI; run scripts/x11-allow.sh)
+HEADLESS=1 make px4_sitl gz_x500         # SITL with Gazebo Harmonic (omit HEADLESS for the GUI; run run.sh (it grants X access automatically))
 ```
 
 ## ROS 2 (Micro XRCE-DDS)
@@ -20,7 +20,7 @@ branch `2.12.x` no longer exists upstream). The host's `~/Micro-XRCE-DDS-Agent` 
 Lyrical/Rolling) and is not used with Humble.
 
 ```bash
-robotics-env shell px4-sitl
+px4
 MicroXRCEAgent udp4 -p 8888 &            # PX4's uxrce_dds_client connects automatically
 HEADLESS=1 make px4_sitl gz_x500
 ros2 topic list | grep fmu               # ~69 topics; also visible from robotics-humble (domain 43)
@@ -28,10 +28,10 @@ ros2 topic list | grep fmu               # ~69 topics; also visible from robotic
 - `UXRCE_DDS_DOM_ID` follows `ROS_DOMAIN_ID` automatically (PX4 SITL startup script).
 - The image sets `PX4_PARAM_UXRCE_DDS_PTCFG=1` (localhost-only participant). The agent uses Fast DDS directly and ignores
   `ROS_LOCALHOST_ONLY`; without this it announces itself on the LAN and localhost-only ROS 2 nodes never see `/fmu`.
-  For multi-machine ROS 2 set both `ROS_LOCALHOST_ONLY=0` and `PX4_PARAM_UXRCE_DDS_PTCFG=0` (`robotics-env -e ...`).
+  For multi-machine ROS 2 set both `ROS_LOCALHOST_ONLY=0` and `PX4_PARAM_UXRCE_DDS_PTCFG=0` (`EXTRA_ARGS` in `~/px4-sitl/environment.conf`, then `run.sh recreate`).
 - Topics are versioned in v1.18: `/fmu/out/vehicle_status_v4`, `/fmu/out/vehicle_local_position_v1`, ...
-- Message types: `~/robotics/workspaces/px4_ros2_ws` (px4_msgs `release/1.18`, synced from the host PX4 tree with
-  `sync-px4-msgs.sh`). Build it once with `colcon build` in either environment; `source /workspaces/px4_ros2_ws/install-humble/setup.bash`.
+- Message types: `~/robotics/workspace/px4_ros2_ws` (px4_msgs `release/1.18`, synced from the host PX4 tree with
+  `sync-px4-msgs.sh`). Build it once with `colcon build` in either environment; `source /workspace/px4_ros2_ws/install-humble/setup.bash`.
 - Arming without a ground station: PX4 v1.18 refuses ("No connection to the GCS") unless QGroundControl is connected or
   `NAV_DLL_ACT=0` (`PX4_PARAM_NAV_DLL_ACT=0` for one run; simulation only).
 
@@ -41,7 +41,7 @@ ros2 topic list | grep fmu               # ~69 topics; also visible from robotic
 - MAVSDK: `pip install --user mavsdk` inside the container, or use it natively.
 
 ## Real hardware
-`robotics-env --device /dev/ttyACM0 px4-sitl` gives the container a flight controller or telemetry radio; uploading firmware
+`add `--device /dev/ttyACM0` to EXTRA_ARGS in environment.conf, then ./run.sh recreate` gives the container a flight controller or telemetry radio; uploading firmware
 (`make px4_fmu-v6x_default upload`) also works from there.
 
 ## Native PX4 builds

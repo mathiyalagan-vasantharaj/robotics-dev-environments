@@ -20,8 +20,9 @@ Ubuntu 22.04 (native)
 ```
 
 Both environments are Ubuntu 22.04 + ROS 2 Humble + Python 3.10, so a colcon workspace built in one works in the other.
-Source code never lives in a container: projects are bind-mounted from `~/robotics/projects` (`/workspace`) and ROS 2
-workspaces from `~/robotics/workspaces` (`/workspaces`).
+Source code never lives in a container: `~/robotics/projects` (projects and ROS 2 workspaces) is bind-mounted at
+`/workspace`. Each environment is one self-contained folder in the home directory (`~/robotics-humble`, `~/px4-sitl`)
+with its Dockerfile, settings (`environment.conf`) and `run.sh`/`build.sh`; images and containers are stored by Docker.
 
 ## Why two environments (not one, not one per simulator)
 - **Gazebo isolation.** Humble's ROS integration targets Gazebo Fortress (`ros-humble-ros-gz*`); PX4 v1.18 targets Gazebo
@@ -60,20 +61,20 @@ Inspect across environments (any of them, same domain):
 ros2 node list; ros2 topic list; ros2 topic info -v /fmu/out/vehicle_odometry
 ros2 doctor --report | grep -A3 -i "middleware\|network"
 ```
-Multi-machine ROS 2: `robotics-env -e ROS_LOCALHOST_ONLY=0 -e PX4_PARAM_UXRCE_DDS_PTCFG=0 px4-sitl` (and the same
+Multi-machine ROS 2: add `-e ROS_LOCALHOST_ONLY=0 -e PX4_PARAM_UXRCE_DDS_PTCFG=0` to `EXTRA_ARGS` in `~/px4-sitl/environment.conf` and `run.sh recreate` (and the same
 `ROS_LOCALHOST_ONLY=0` everywhere), preferably with a non-default `ROS_DOMAIN_ID`.
 
 ## Persistent data
 | What | Where |
 |---|---|
 | Projects (source) | `~/robotics/projects` → `/workspace`; top-level symlinks are also mounted at their host path, so `projects/turtlebot3-nav2-slam-rl -> ~/ros2_turtlebot3` resolves in the container |
-| ROS 2 workspaces | `~/robotics/workspaces` → `/workspaces` (e.g. `px4_ros2_ws`); colcon output goes to `build-humble/ install-humble/ log-humble/` |
+| ROS 2 workspaces | inside `~/robotics/projects` (e.g. `px4_ros2_ws` → `/workspace/px4_ros2_ws`); colcon output goes to `build-humble/ install-humble/ log-humble/` |
 | PX4 source / build | host `~/PX4-Autopilot` → `/px4`; container build output in volume `robotics-px4-build` (host `build/` untouched) |
 | Caches | volumes `robotics-ign-cache`, `robotics-gazebo-classic-cache`, `robotics-gz-cache`, `robotics-ccache` |
 
 Containers run as your UID/GID, so files they create are yours. Each environment has one persistent container
 (`robotics-humble`, `px4-sitl`): `exit` leaves it running, `robotics-stop`/`px4-stop` stop it, and
-`robotics-env recreate <env>` replaces it after an image rebuild. Data lives in the mounts and volumes, not in the
+`run.sh recreate` replaces it after an image rebuild. Data lives in the mounts and volumes, not in the
 container.
 
 ## Hardware budget (RTX 4050 6 GB, 40 GB RAM)

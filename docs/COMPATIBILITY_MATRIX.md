@@ -10,7 +10,7 @@
 | Gazebo | Fortress 6.18 (`ros_gz`, `ign_ros2_control`) + Classic 11 (`gazebo_ros`) | Harmonic 8.15 (`gz-harmonic`) + `ros-humble-ros-gzharmonic-bridge` | — | Fortress is Humble's paired release; PX4 v1.18 docs: Harmonic on 22.04; the two bridges conflict at package level |
 | PX4 | — | v1.18.0 (host source mounted) | v1.18.0 source | `~/PX4-Autopilot` (`git describe`) |
 | Micro XRCE-DDS Agent | — | v2.4.2 on Fast DDS 2.6 / Fast CDR 1.0 (ROS Humble's) | v3.0.1 in `~/Micro-XRCE-DDS-Agent` (not used with Humble) | PX4 v1.18 `docs/en/middleware/uxrce_dds.md`: Humble → Fast DDS 2.6.x, Agent 2.4.2, DDS v3 off |
-| px4_msgs | `~/robotics/workspaces/px4_ros2_ws` | same | — | branch `release/1.18`, synced from host `msg/` |
+| px4_msgs | `~/robotics/workspace/px4_ros2_ws` | same | — | branch `release/1.18`, synced from host `msg/` |
 | Fast DDS | 2.6 | 2.6 | Isaac Sim bridge 2.6.10 | same major/minor → UDP and shared memory interoperate |
 | MuJoCo | 3.17.0 | — | — | cp310 wheel available |
 | PyBullet | 3.2.7 | — | — | |

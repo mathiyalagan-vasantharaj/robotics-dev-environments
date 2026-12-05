@@ -2,10 +2,10 @@
 # Native Isaac Sim 5.1 <-> robotics-humble ROS 2 check. Starts Isaac Sim headless with its bundled ROS 2 Humble
 # bridge libraries (no system ROS on the host), publishes /clock, and reads it from a throw-away robotics-humble
 # container on the same ROS_DOMAIN_ID with ROS_LOCALHOST_ONLY=1 (host network + host IPC).
-# Usage: tests/smoke-test-isaac-ros2.sh [isaac sim dir]   (default ~/robotics/simulators/isaac-sim-5.1)
+# Usage: tests/smoke-test-isaac-ros2.sh [isaac sim dir]   (default ~/isaacsim)
 # GPU: uses the NVIDIA GPU for ~1-2 minutes; do not run with Gazebo GUI, training or another Isaac Sim instance.
 set -euo pipefail
-ISAAC=$(readlink -f "${1:-$HOME/robotics/simulators/isaac-sim-5.1}")
+ISAAC=$(readlink -f "${1:-$HOME/isaacsim}")
 HERE=$(cd "$(dirname "$0")" && pwd)
 C=robotics-humble-isaac-test LOG=$(mktemp)
 cleanup() { docker stop -t 2 "$C" >/dev/null 2>&1 || true; if [ -n "${PID:-}" ]; then kill "$PID" 2>/dev/null || true; fi; }

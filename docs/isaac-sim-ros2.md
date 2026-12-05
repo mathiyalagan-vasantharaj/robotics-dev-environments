@@ -18,7 +18,7 @@ export ROS_DISTRO=humble RMW_IMPLEMENTATION=rmw_fastrtps_cpp ROS_DOMAIN_ID=43 RO
 export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$HOME/isaacsim/exts/isaacsim.ros2.bridge/humble/lib"
 ~/isaacsim/isaac-sim.sh          # enable the "isaacsim.ros2.bridge" extension (enabled by default in 5.x)
 ```
-Then in another terminal: `robotics-env robotics-humble` → `ros2 topic list` shows the topics published by the
+Then in another terminal: `robotics` → `ros2 topic list` shows the topics published by the
 Isaac Sim action graphs (e.g. `/clock`, `/tf`, camera and LiDAR topics), and RViz2 in the container can display them.
 
 Standalone Python scripts: `~/isaacsim/python.sh my_script.py` with the same variables. The bundled `rclpy`
@@ -29,7 +29,7 @@ is in `exts/isaacsim.ros2.bridge/humble/rclpy` (add it to `PYTHONPATH` for plain
 - Full compatibility report (opens a window): `~/isaacsim/isaac-sim.compatibility_check.sh`.
 - ROS 2 link without starting the full app: publish from `~/isaacsim/python.sh` with the bundled rclpy (variables
   above plus `PYTHONPATH=$HOME/isaacsim/exts/isaacsim.ros2.bridge/humble/rclpy`) and run
-  `ros2 topic echo` in `robotics-env robotics-humble`. This was verified on the reference machine.
+  `ros2 topic echo` in `robotics`. This was verified on the reference machine.
 
 ## Why not Isaac Sim in Docker
 The NGC container (`nvcr.io/nvidia/isaac-sim`) needs the NVIDIA Container Toolkit and ~20 GB more disk, and duplicates a

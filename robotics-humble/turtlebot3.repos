@@ -1,6 +1,6 @@
 # TurtleBot3 sources (ROBOTIS, humble branches) for when you need to modify them; the binary packages are
-# already in robotics-ros-humble-dev. Usage inside the environment:
-#   mkdir -p ~/tb3_ws/src && cd ~/tb3_ws && vcs import src < /path/to/turtlebot3.repos
+# already in robotics-humble. Usage inside the environment:
+#   mkdir -p /workspace/tb3_ws/src && cd /workspace/tb3_ws && cp ~/robotics-humble/turtlebot3.repos . (on the host) && vcs import src < turtlebot3.repos
 #   rosdep install --from-paths src --ignore-src -y && colcon build --symlink-install
 repositories:
   turtlebot3:
