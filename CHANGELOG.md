@@ -4,6 +4,28 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Changed: two-environment architecture
+- **`robotics-humble`** (one image) replaces `robotics-ros-humble-base`, `-gazebo`, `-nav`, `robotics-vision-rl` and the
+  standalone `robotics-python-base`, `-mujoco`, `-pybullet` images: ROS 2 Humble, Fortress + Classic, MoveIt 2, UR, Nav2,
+  SLAM, TurtleBot3, MuJoCo 3.17.0, PyBullet 3.2.7, PyTorch (`TORCH_VARIANT=cu126|cpu|none`), SB3. pip is constrained to
+  numpy 1.21.5 and setuptools < 80 so the Humble apt packages and colcon keep working.
+- **`px4-sitl`**: built from `ros:humble` (no Fortress inside), Gazebo Harmonic + `ros-humble-ros-gzharmonic-bridge`,
+  PX4 toolchain, Micro XRCE-DDS Agent v2.4.2 built on Humble's Fast DDS 2.6 (the agent's superbuild branch no longer
+  exists upstream), `PX4_PARAM_UXRCE_DDS_PTCFG=1` so PX4 topics reach localhost-only ROS 2 nodes.
+- `extras/ur5-bench` is self-contained (Python 3.11 + the benchmark's lock file); `extras/gazebo-harmonic` unchanged.
+- Launcher: environments `robotics-humble`, `px4-sitl` (old names are aliases), `-e VAR=value`, `~/robotics/workspaces`
+  mounted at `/workspaces`, top-level workspace symlink targets mounted so symlinked projects resolve.
+- `scripts/build.sh` replaces `build-humble.sh` and `build-python-sims.sh`; Compose files renamed to `docker-compose.yml`
+  / `docker-compose.gpu.yml` with the two services; CI builds both environments.
+- Docs: `ARCHITECTURE.md`, `COMPATIBILITY_MATRIX.md`, `INSTALLATION.md`, `TROUBLESHOOTING.md` replace
+  `workstation-layout.md` and `compatibility-matrix.md`; legacy `environments/humble/ros_adv|ros_sim` Dockerfiles removed
+  (still in Git history and in the `ros2-subject-containers` repository).
+
+### Added
+- `tests/smoke-test-px4-sitl.sh` (build, x500 takeoff, ROS 2 across containers), `tests/smoke-test-isaac-ros2.sh`.
+
+## [Unreleased before the two-environment change]
+
 ### Changed
 - All images build with the repository root as context; one shared `scripts/env-check.sh` instead of four copies. CI checks every Dockerfile `COPY` source.
 - Design documentation consolidated into `docs/workstation-layout.md`; the Jazzy-era `architecture.md`, `docker-design.md` and `coexistence.md` were removed (see tag v0.1.0).
