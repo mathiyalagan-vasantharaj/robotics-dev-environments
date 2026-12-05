@@ -4,6 +4,11 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Changed
+- robotics-humble: `PYTEST_ADDOPTS=-p no:anyio` (anyio, pulled in by jupyterlab, registers a pytest plugin that needs
+  pytest >= 7; Ubuntu 22.04 ships 6.2.5, so pytest crashed at startup). TurtleBot3 workspace bind-mounted at
+  `/ws_slam`, the path its scripts and hunav_ws build use.
+
 ### Fixed
 - `groups: cannot find name for group ID 110`: `run.sh` now names the host groups it passes in (render, video,
   dialout) inside the container, also for existing containers.
