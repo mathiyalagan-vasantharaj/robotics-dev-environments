@@ -10,4 +10,4 @@ stop, recreate, status) and `build.sh`. `../deploy.sh` copies the folders to `~`
 created (label `org.robotics.launcher=robotics-env`).
 
 Tests (`../tests`): `smoke-test-robotics-humble.sh`, `smoke-test-px4-sitl.sh` (needs `~/PX4-Autopilot` and
-`~/robotics/projects/px4_ros2_ws`), `smoke-test-isaac-ros2.sh` (native Isaac Sim), `check-dockerfiles.py`.
+`~/robotics/px4_ros2_ws`), `smoke-test-isaac-ros2.sh` (native Isaac Sim), `check-dockerfiles.py`.

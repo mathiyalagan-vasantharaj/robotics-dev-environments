@@ -18,7 +18,7 @@ services:
     working_dir: /px4
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:ro
-      - ${HOME}/robotics/projects:/workspace
+      - ${HOME}/robotics:/workspace
       - ${PX4_DIR:-${HOME}/PX4-Autopilot}:/px4
       - robotics-px4-build:/px4/build
       - robotics-gz-cache:/home/dev/.gz

@@ -3,7 +3,7 @@
 # a commanded takeoff, and (if robotics-humble is built) the same ROS 2 topics seen from robotics-humble.
 #
 # Usage: tests/smoke-test-px4-sitl.sh [PX4 source dir] [ROS 2 workspace dir with px4_msgs]
-#   defaults: ~/PX4-Autopilot and ~/robotics/projects/px4_ros2_ws
+#   defaults: ~/PX4-Autopilot and ~/robotics/px4_ros2_ws
 # Uses the same named volumes as ~/px4-sitl/run.sh (robotics-px4-build, robotics-ccache), a private ROS_DOMAIN_ID (87)
 # so it does not mix with running sessions, and throw-away containers that are always stopped on exit.
 # Needs the host network (PX4, Gazebo and the agent talk over localhost UDP); nothing listens beyond loopback
@@ -11,7 +11,7 @@
 # shellcheck disable=SC2016  # commands are expanded inside the container
 set -euo pipefail
 PX4_SRC=$(readlink -f "${1:-$HOME/PX4-Autopilot}")
-ROS_WS=$(readlink -f "${2:-$HOME/robotics/projects/px4_ros2_ws}")
+ROS_WS=$(readlink -f "${2:-$HOME/robotics/px4_ros2_ws}")
 IMG=px4-sitl:latest HUMBLE=robotics-humble:latest DOMAIN=87
 C=px4-sitl-test H=robotics-humble-px4-test
 cleanup() { docker stop -t 3 "$C" "$H" >/dev/null 2>&1 || true; }

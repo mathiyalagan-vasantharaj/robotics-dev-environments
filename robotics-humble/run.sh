@@ -7,7 +7,7 @@
 #   ./run.sh exec CMD ...   run a command in the running container
 #   ./run.sh recreate       remove the container; the next ./run.sh creates it from the current image (after ./build.sh)
 #   ./run.sh status
-# The container is persistent and runs as your user. Mounts: ~/robotics/projects -> /workspace (targets of top-level
+# The container is persistent and runs as your user. Mounts: ~/robotics -> /workspace (targets of top-level
 # symlinks there are mounted at their host paths), the X11 socket, /dev/dri, the NVIDIA GPU, host network + host IPC
 # (ROS 2 with ROS_DOMAIN_ID=43, ROS_LOCALHOST_ONLY=1, shared with native Isaac Sim), plus the extras in environment.conf.
 set -euo pipefail
@@ -30,7 +30,7 @@ create() {
            -e "DISPLAY=${DISPLAY:-:0}" -e QT_X11_NO_MITSHM=1 -v /tmp/.X11-unix:/tmp/.X11-unix:ro
            -v "$p:/workspace" -w "${WORKDIR:-/workspace}")
   local l t
-  for l in "$p"/*; do   # symlinked projects (e.g. -> ~/ros2_turtlebot3) also resolve inside the container
+  for l in "$p"/*; do   # symlinked projects (e.g. -> ~/robotics/turtlebot3-nav2-slam-rl) also resolve inside the container
     [ -L "$l" ] || continue; t=$(readlink -f "$l"); [ -d "$t" ] || continue
     case "$t/" in "$p"/*) continue ;; esac
     a+=(-v "$t:$t")

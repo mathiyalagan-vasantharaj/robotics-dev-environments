@@ -17,4 +17,4 @@ make px4_sitl gz_x500                       # terminal 2 (HEADLESS=1 for no Gaze
 ```
 Then in `robotics` (or `px4`): `source /workspace/px4_ros2_ws/install-humble/setup.bash; ros2 topic list | grep fmu`.
 Container builds go to the Docker volume `robotics-px4-build`; `~/PX4-Autopilot/build` is never written.
-Source of these files: `~/robotics/projects/robotics-dev-environments` (edit there, then `./deploy.sh`).
+Source of these files: `~/robotics/robotics-dev-environments` (edit there, then `./deploy.sh`).

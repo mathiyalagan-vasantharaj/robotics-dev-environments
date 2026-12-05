@@ -9,8 +9,8 @@
 
 ## 2. Install and build
 ```bash
-git clone https://github.com/mathiyalagan-vasantharaj/robotics-dev-environments.git ~/robotics/projects/robotics-dev-environments
-~/robotics/projects/robotics-dev-environments/deploy.sh     # -> ~/robotics-humble, ~/px4-sitl, commands in ~/.local/bin
+git clone https://github.com/mathiyalagan-vasantharaj/robotics-dev-environments.git ~/robotics/robotics-dev-environments
+~/robotics/robotics-dev-environments/deploy.sh     # -> ~/robotics-humble, ~/px4-sitl, commands in ~/.local/bin
 ~/robotics-humble/build.sh                                 # ~25 min, 12 GB (TORCH_VARIANT=cpu|none: smaller)
 ~/px4-sitl/build.sh                                        # ~10 min, 4 GB
 ```
@@ -44,15 +44,15 @@ robotics   # source /workspace/px4_ros2_ws/install-humble/setup.bash; ros2 topic
 Isaac Sim with ROS 2: [isaac-sim-ros2.md](isaac-sim-ros2.md). PX4 details: [px4.md](px4.md). TurtleBot3: [turtlebot3.md](turtlebot3.md).
 
 ## 4. Adding things
-- **New project**: `~/robotics/projects/<name>/` (own Git repo). It appears at `/workspace/<name>`.
-- **New ROS 2 workspace**: `~/robotics/projects/<name>_ws/src`; `colcon build` inside either environment.
+- **New project**: `~/robotics/<name>/` (own Git repo). It appears at `/workspace/<name>`.
+- **New ROS 2 workspace**: `~/robotics/<name>_ws/src`; `colcon build` inside either environment.
 - **A Python package**: `pip install --user <pkg>` inside the container respects the numpy/setuptools constraints;
   if it is needed permanently, add it to `robotics-humble/requirements-*.txt` and rebuild.
 - **An apt package**: try `sudo apt install` in the container (lost on exit), then add it to the Dockerfile.
 - **Another environment**: only with a demonstrated conflict (see ARCHITECTURE.md).
 
 ## 5. Safe updates
-1. Edit the Dockerfile in the repository (`~/robotics/projects/robotics-dev-environments`) on a branch; `./deploy.sh`.
+1. Edit the Dockerfile in the repository (`~/robotics/robotics-dev-environments`) on a branch; `./deploy.sh`.
 2. Optional rollback point: `docker tag robotics-humble:latest robotics-humble:previous`.
 3. `~/robotics-humble/build.sh && ~/robotics-humble/run.sh recreate`, then `tests/smoke-test-robotics-humble.sh`
    (or the px4-sitl equivalents).
@@ -62,8 +62,8 @@ Isaac Sim with ROS 2: [isaac-sim-ros2.md](isaac-sim-ros2.md). PX4 details: [px4.
   `~/robotics/workspace/px4_ros2_ws/sync-px4-msgs.sh`, rebuild px4_msgs.
 
 ## 6. Reproduce on another machine
-Clone this repository into `~/robotics/projects/`, run `deploy.sh`, build, clone PX4 to `~/PX4-Autopilot` and your
-project repositories into `~/robotics/projects/`. The images record their package versions in `/opt/robotics/manifest/`
+Clone this repository into `~/robotics`, run `deploy.sh`, build, clone PX4 to `~/PX4-Autopilot` and your
+project repositories into `~/robotics`. The images record their package versions in `/opt/robotics/manifest/`
 (`dpkg.txt`, `pip-freeze.txt`) for comparison.
 
 ## 7. Health check

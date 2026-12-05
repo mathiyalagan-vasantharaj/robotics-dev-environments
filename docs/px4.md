@@ -16,8 +16,8 @@ HEADLESS=1 make px4_sitl gz_x500         # SITL with Gazebo Harmonic (omit HEADL
 ## ROS 2 (Micro XRCE-DDS)
 Versions (PX4 v1.18 docs, `middleware/uxrce_dds.md`, Humble row): Fast DDS 2.6.x, **Agent v2.4.2**, PX4 built without
 `UXRCE_DDS_CLIENT_USE_DDS_V3`. The image builds Agent v2.4.2 against ROS 2 Humble's own Fast DDS 2.6 (its superbuild
-branch `2.12.x` no longer exists upstream). The host's `~/Micro-XRCE-DDS-Agent` is **v3.0.1** (the DDS v3 series for
-Lyrical/Rolling) and is not used with Humble.
+branch `2.12.x` no longer exists upstream). No host build of the Agent is needed (the v3.x series targets
+newer ROS 2 distributions, not Humble).
 
 ```bash
 px4

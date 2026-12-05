@@ -19,7 +19,7 @@ services:
     working_dir: /workspace
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix:ro
-      - ${HOME}/robotics/projects:/workspace
+      - ${HOME}/robotics:/workspace
       - robotics-ign-cache:/home/dev/.ignition
       - robotics-gazebo-classic-cache:/home/dev/.gazebo
     # NVIDIA GPU (needs the NVIDIA Container Toolkit): uncomment

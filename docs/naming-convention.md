@@ -25,8 +25,8 @@ Rules:
 4. No new environment without a demonstrated technical reason (see `ARCHITECTURE.md`).
 
 ## Retired resources (reference machine)
-2026-12-05: `ros_adv_*`, `ros_sim_*` (backed up in `~/robotics-archive/container-backup-2026-12-05/`);
+2026-12-05: `ros_adv_*`, `ros_sim_*` (their own work moved to `~/robotics/ros2-coursework/`);
 `robotics-ros-humble-{base,gazebo,nav}`, `robotics-vision-rl`, `robotics-{python-base,mujoco,pybullet}` and the
 intermediate `robotics-{ros-humble-dev,ml-dev,px4-dev}` (all superseded by the two main environments);
 `slamn1` + `slamn1-img`, `robotics-ur5-bench`, `robotics-gazebo-harmonic`, `neurobo_sims` (rebuildable from
-`~/neurobo_isaac/docker/sims/Dockerfile`), all dated tags. No image backups are kept.
+`~/robotics/isaac-sim-capture/docker/sims/Dockerfile`), all dated tags. No image backups are kept.

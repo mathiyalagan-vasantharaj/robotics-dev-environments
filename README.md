@@ -15,12 +15,12 @@ bridge packages; everything else fits in `robotics-humble`. Details: [docs/ARCHI
 ```
 ~/robotics-humble/        Dockerfile, environment.conf, run.sh, build.sh, compose.yml, configs   (deployed copy)
 ~/px4-sitl/               same for px4-sitl                                                      (deployed copy)
-~/robotics/projects/      your source code, mounted at /workspace in both containers
+~/robotics      your source code, mounted at /workspace in both containers
 ~/PX4-Autopilot/          PX4 source, mounted at /px4 in px4-sitl
 ~/isaacsim/               native Isaac Sim
 ```
 Images and containers live in Docker (`docker images`, `docker ps -a`), not in these folders.
-This repository (in `~/robotics/projects/robotics-dev-environments`) is the versioned source of the two folders.
+This repository (in `~/robotics/robotics-dev-environments`) is the versioned source of the two folders.
 
 ## Quick start
 ```bash
@@ -33,7 +33,7 @@ px4                              # start px4-sitl if needed, open a shell in /px
 robotics-stop                    # stop robotics-humble (container kept)
 px4-stop                         # stop px4-sitl
 ```
-Both containers get `~/robotics/projects` at `/workspace`, the X11 display, `/dev/dri`, the NVIDIA GPU (CUDA) and the
+Both containers get `~/robotics` at `/workspace`, the X11 display, `/dev/dri`, the NVIDIA GPU (CUDA) and the
 host network. After rebuilding an image: `~/robotics-humble/run.sh recreate` (or `~/px4-sitl/run.sh recreate`).
 Each folder also has a `compose.yml` for Docker Compose users.
 

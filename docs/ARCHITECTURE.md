@@ -20,7 +20,7 @@ Ubuntu 22.04 (native)
 ```
 
 Both environments are Ubuntu 22.04 + ROS 2 Humble + Python 3.10, so a colcon workspace built in one works in the other.
-Source code never lives in a container: `~/robotics/projects` (projects and ROS 2 workspaces) is bind-mounted at
+Source code never lives in a container: `~/robotics` (projects and ROS 2 workspaces) is bind-mounted at
 `/workspace`. Each environment is one self-contained folder in the home directory (`~/robotics-humble`, `~/px4-sitl`)
 with its Dockerfile, settings (`environment.conf`) and `run.sh`/`build.sh`; images and containers are stored by Docker.
 
@@ -67,8 +67,8 @@ Multi-machine ROS 2: add `-e ROS_LOCALHOST_ONLY=0 -e PX4_PARAM_UXRCE_DDS_PTCFG=0
 ## Persistent data
 | What | Where |
 |---|---|
-| Projects (source) | `~/robotics/projects` → `/workspace`; top-level symlinks are also mounted at their host path, so `projects/turtlebot3-nav2-slam-rl -> ~/ros2_turtlebot3` resolves in the container |
-| ROS 2 workspaces | inside `~/robotics/projects` (e.g. `px4_ros2_ws` → `/workspace/px4_ros2_ws`); colcon output goes to `build-humble/ install-humble/ log-humble/` |
+| Projects (source) | `~/robotics` → `/workspace`; top-level symlinks are also mounted at their host path, so `projects/turtlebot3-nav2-slam-rl -> ~/robotics/turtlebot3-nav2-slam-rl` resolves in the container |
+| ROS 2 workspaces | inside `~/robotics` (e.g. `px4_ros2_ws` → `/workspace/px4_ros2_ws`); colcon output goes to `build-humble/ install-humble/ log-humble/` |
 | PX4 source / build | host `~/PX4-Autopilot` → `/px4`; container build output in volume `robotics-px4-build` (host `build/` untouched) |
 | Caches | volumes `robotics-ign-cache`, `robotics-gazebo-classic-cache`, `robotics-gz-cache`, `robotics-ccache` |
 

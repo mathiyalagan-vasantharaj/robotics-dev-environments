@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Changed: flat ~/robotics
+- Both containers mount `~/robotics` itself at `/workspace` (no `projects/` level). `workstation-check.sh` now checks
+  the final layout (folders, images, containers, commands) instead of archive and legacy-checkout preservation.
+
 ### Changed: one self-contained folder per environment
 - `robotics-humble/` and `px4-sitl/` are complete build contexts (Dockerfile, `environment.conf`, `run.sh`, `build.sh`,
   `compose.yml`, configs); `deploy.sh` copies them to `~/robotics-humble` and `~/px4-sitl` and installs `robotics`,

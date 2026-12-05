@@ -37,6 +37,6 @@ working install. Use it only for headless or cloud runs. Isaac Lab, if needed, i
 (`~/isaacsim/python.sh -m pip …`) or a conda env pointing at it, not into the ROS containers.
 
 ## Project files
-Keep Isaac Sim scenes, scripts and extensions in a project under `~/robotics/projects/`, not inside `~/isaacsim`;
+Keep Isaac Sim scenes, scripts and extensions in a project under `~/robotics`, not inside `~/isaacsim`;
 the installation then stays replaceable. Caches (`~/.cache/ov`, `~/isaacsim/kit/cache`) can be cleared with
 `~/isaacsim/clear_caches.sh`.

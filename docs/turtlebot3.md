@@ -44,7 +44,7 @@ source install-humble/setup.bash
 ## Existing workspaces built in an older container
 A workspace built elsewhere can be used where it was built, at the same path, for example one built at `/ws_slam`:
 ```bash
-robotics   # a symlinked project (e.g. projects/turtlebot3-nav2-slam-rl -> ~/ros2_turtlebot3) is mounted at its host path
+robotics   # a symlinked project (e.g. projects/turtlebot3-nav2-slam-rl -> ~/robotics/turtlebot3-nav2-slam-rl) is mounted at its host path
 source /ws_slam/install/setup.bash
 ```
 If the old container ran as root, its files are root-owned; add `--root` or change the ownership once on the host
