@@ -20,6 +20,7 @@ services:
       - /tmp/.X11-unix:/tmp/.X11-unix:ro
       - ${HOME}/robotics:/workspace
       - ${PX4_DIR:-${HOME}/PX4-Autopilot}:/px4
+      - ./px4-sim:/usr/local/bin/px4-sim:ro
       - robotics-px4-build:/px4/build
       - robotics-gz-cache:/home/dev/.gz
       - robotics-ccache:/home/dev/.ccache

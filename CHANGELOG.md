@@ -4,6 +4,13 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Fixed
+- `groups: cannot find name for group ID 110`: `run.sh` now names the host groups it passes in (render, video,
+  dialout) inside the container, also for existing containers.
+### Added
+- `px4-sitl/px4-sim`: one command inside px4-sitl that starts the XRCE agent and `make px4_sitl gz_x500`
+  (bind-mounted to /usr/local/bin/px4-sim; no image rebuild).
+
 ### Changed: flat ~/robotics
 - Both containers mount `~/robotics` itself at `/workspace` (no `projects/` level). `workstation-check.sh` now checks
   the final layout (folders, images, containers, commands) instead of archive and legacy-checkout preservation.

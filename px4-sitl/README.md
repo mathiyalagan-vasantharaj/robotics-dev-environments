@@ -10,11 +10,14 @@ Agent v2.4.2. No Gazebo Fortress here, so it cannot conflict with robotics-humbl
 | `px4-stop` (= `./run.sh stop`) | stop it (container kept) |
 | `./build.sh`, then `./run.sh recreate` | rebuild the image and use it |
 
-Typical session (two `px4` terminals):
+Start PX4 SITL inside the container with `px4-sim` (starts the Micro XRCE-DDS Agent too; Ctrl+C stops both):
 ```bash
-MicroXRCEAgent udp4 -p 8888                 # terminal 1
-make px4_sitl gz_x500                       # terminal 2 (HEADLESS=1 for no Gazebo window)
+px4-sim                     # x500 quadrotor in Gazebo Harmonic (first run builds PX4, a few minutes)
+px4-sim --headless          # no Gazebo window
+px4-sim gz_x500_depth       # another vehicle
 ```
-Then in `robotics` (or `px4`): `source /workspace/px4_ros2_ws/install-humble/setup.bash; ros2 topic list | grep fmu`.
+`px4-sim` runs `make px4_sitl gz_x500` in `/px4` (= `~/PX4-Autopilot`); there is no `px4` command inside the
+container (`px4` on the host enters it). Then in `robotics`:
+`source /workspace/px4_ros2_ws/install-humble/setup.bash; ros2 topic list | grep fmu`.
 Container builds go to the Docker volume `robotics-px4-build`; `~/PX4-Autopilot/build` is never written.
 Source of these files: `~/robotics/robotics-dev-environments` (edit there, then `./deploy.sh`).

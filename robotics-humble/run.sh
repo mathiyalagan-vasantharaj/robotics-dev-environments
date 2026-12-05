@@ -16,6 +16,7 @@ HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 . "$HERE/environment.conf"          # NAME, IMAGE, PROJECTS, VOLUMES (name:path), BINDS (host:container), EXTRA_ARGS
 LABEL=org.robotics.launcher=robotics-env
 die() { echo "$NAME: $1" >&2; exit "${2:-1}"; }
+HOST_GROUPS="video render dialout"   # host groups passed into the container (GPU, /dev/dri, serial devices)
 exists() { docker container inspect "$NAME" >/dev/null 2>&1; }
 running() { [ "$(docker container inspect -f '{{.State.Running}}' "$NAME" 2>/dev/null)" = true ]; }
 ours() { [ "$(docker container inspect -f '{{index .Config.Labels "org.robotics.launcher"}}' "$NAME" 2>/dev/null)" = robotics-env ]; }
@@ -46,7 +47,7 @@ create() {
   for v in "${BINDS[@]}"; do [ -e "$(readlink -f "${v%%:*}")" ] || die "missing ${v%%:*}" 5; a+=(-v "$(readlink -f "${v%%:*}"):${v#*:}"); done
   if [ -d /dev/dri ]; then
     a+=(--device /dev/dri)
-    local g gid; for g in video render dialout; do gid=$(getent group "$g" | cut -d: -f3) && [ -n "$gid" ] && a+=(--group-add "$gid"); done
+    local g gid; for g in $HOST_GROUPS; do gid=$(getent group "$g" | cut -d: -f3) && [ -n "$gid" ] && a+=(--group-add "$gid"); done
   fi
   if docker info --format '{{json .Runtimes}}' 2>/dev/null | grep -q '"nvidia"'; then
     a+=(--gpus all -e NVIDIA_DRIVER_CAPABILITIES=all -e __NV_PRIME_RENDER_OFFLOAD=1 -e __GLX_VENDOR_LIBRARY_NAME=nvidia)
@@ -64,10 +65,19 @@ create() {
   docker run "${a[@]}" "$IMAGE" sleep infinity >/dev/null
   echo "$NAME: container created"
 }
+name_groups() {   # give the passed-in host group IDs a name inside the container (else: "groups: cannot find name for group ID")
+  local g gid script=""
+  for g in $HOST_GROUPS; do
+    gid=$(getent group "$g" | cut -d: -f3) || continue; [ -n "$gid" ] || continue
+    script+="getent group $gid >/dev/null || { getent group $g >/dev/null && groupadd -g $gid host-$g || groupadd -g $gid $g; }; "
+  done
+  if [ -n "$script" ]; then docker exec -u 0 "$NAME" sh -c "$script" >/dev/null 2>&1 || true; fi
+}
 up() {
   if exists; then ours || die "a container named $NAME exists but was not created by this script; not touching it" 4
                   running || docker start "$NAME" >/dev/null
   else create; fi
+  name_groups
   if [ -n "${DISPLAY:-}" ] && command -v xhost >/dev/null; then xhost +SI:localuser:"$USER" >/dev/null 2>&1 || true; fi
 }
 
