@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Build the NEW reusable Humble images: robotics-ros-humble-base and robotics-ros-humble-gazebo (Gazebo Fortress).
-# Never touches the legacy Humble images/containers (ros_adv_humble, ros_sim_humble*, slamn1-img, ...).
-# Optional: WITH_NAV=1 ./scripts/build-humble.sh  (adds Nav2, slam_toolbox, robot_localization)
+# Build the reusable Humble images: robotics-ros-humble-base, robotics-ros-humble-gazebo (Gazebo Fortress)
+# and robotics-ros-humble-nav (Nav2, SLAM, TurtleBot3, Gazebo Classic).
+# Never touches other images or containers.
+# Optional: WITH_NAV=1 also adds Nav2 packages (no simulator) to the base image; usually use robotics-ros-humble-nav.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 DATE=$(date +%Y%m%d)
@@ -10,3 +11,5 @@ docker build --build-arg UID="$(id -u)" --build-arg GID="$(id -g)" --build-arg W
   -t robotics-ros-humble-base:humble-"$DATE" -t robotics-ros-humble-base:latest -f "$ROOT/environments/humble/ros-base/Dockerfile" "$ROOT"
 docker build -t robotics-ros-humble-gazebo:humble-fortress-"$DATE" -t robotics-ros-humble-gazebo:latest \
   -f "$ROOT/environments/humble/gazebo/Dockerfile" "$ROOT"
+docker build -t robotics-ros-humble-nav:humble-nav2-"$DATE" -t robotics-ros-humble-nav:latest \
+  -f "$ROOT/environments/humble/nav/Dockerfile" "$ROOT"

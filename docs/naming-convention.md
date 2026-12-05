@@ -24,14 +24,9 @@ Rules:
 2. Experiment records store the **image ID** (sha256), never `latest`.
 3. ROS 2 Humble containers set `ROS_DOMAIN_ID=43` and `ROS_LOCALHOST_ONLY=1` (optional Jazzy: 42 and `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`).
 
-## Legacy resources (kept as they are)
+## Earlier resources
 
-| Name | Type | Role |
-|---|---|---|
-| `ros_adv_humble`, `ros_adv_container` | image, container | Humble: Nav2 / SLAM / TurtleBot3 (ROS_DOMAIN_ID 30) |
-| `ros_sim_humble`, `ros_sim_container` | image, container | Humble: MoveIt 2 / ros2_control / PyBullet (ROS_DOMAIN_ID 31) |
-| `ros_sim_humble_ur_ready`, `ros_sim_humble_ur_gz_ready`, `ros_sim_humble_ur5_path_planning_final` | images | Snapshots of the Humble UR5 work |
-| `slamn1-img`, `slamn1` | image, container | Humble SLAM / Nav2 / RL workspace (`ws_slam` bind mount) |
-| `neurobo_sims` | image | MuJoCo/PyBullet image used by an Isaac-capture project's `run.sh` (kept) |
-
-They are not renamed: renaming would gain nothing and risk breaking the scripts and bind mounts that use them.
+Images and containers from before this convention keep their names while they exist; they are never renamed.
+On the reference machine, `ros_adv_*` and `ros_sim_*` were retired on 2026-12-05 (replaced by `robotics-ros-humble-nav`
+and `robotics-ros-humble-gazebo`); project-specific images that a built workspace depends on are kept until that
+project is verified in a `robotics-*` image.
