@@ -1,0 +1,6 @@
+# Pins that protect the ROS 2 Humble apt packages from pip upgrades (applied to every pip install in the image).
+# numpy: ROS Humble's compiled Python modules (cv_bridge, tf2_py, ...) and apt SciPy 1.8 are built for numpy 1.21.
+#        pip would otherwise pull numpy 2.x (mujoco does), which breaks them.
+# setuptools: colcon-core requires setuptools < 80; ament_python packages build with the apt 59.6.
+numpy==1.21.5
+setuptools<80

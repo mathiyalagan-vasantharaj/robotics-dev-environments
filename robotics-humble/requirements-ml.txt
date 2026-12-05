@@ -1,0 +1,7 @@
+# Optional RL / ML layer (build arg TORCH_VARIANT != none). PyTorch itself comes from the PyTorch wheel index.
+# Computer vision uses the apt OpenCV 4.5 (python3-opencv), shared with cv_bridge: no pip OpenCV.
+stable-baselines3>=2.3,<3
+tensorboard>=2.17,<3
+scikit-learn>=1.3,<2
+jupyterlab>=4.2,<5
+tqdm>=4.66,<5
