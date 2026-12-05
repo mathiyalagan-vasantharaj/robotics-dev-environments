@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Fixed
+- robotics-humble: `GAZEBO_MODEL_PATH` includes the TurtleBot3 models, so `nav2_bringup tb3_simulation_launch.py`
+  finds `model://turtlebot3_world` (Gazebo otherwise stalled on the online model database and the robot never spawned).
+
 ### Changed
 - robotics-humble: `PYTEST_ADDOPTS=-p no:anyio` (anyio, pulled in by jupyterlab, registers a pytest plugin that needs
   pytest >= 7; Ubuntu 22.04 ships 6.2.5, so pytest crashed at startup). TurtleBot3 workspace bind-mounted at
