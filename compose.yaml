@@ -1,9 +1,8 @@
 # Compose definition for the robotics-* environments (Docker Compose v2).
 # Usage:  docker compose --profile <profile> run --rm <service>      e.g. --profile ros-humble run --rm ros-humble
 # Workspace: ROBOTICS_WORKSPACE (default ~/robotics/projects) is mounted at /workspace.
-# Status (reference machine, 2026-12-05): Humble and python-sims images built and smoke-tested headless;
-# vision-rl and Jazzy services are optional, build on demand. GUI/GPU use needs X11 (scripts/x11-allow.sh)
-# and, for GPU, the NVIDIA Container Toolkit (not yet installed on the reference machine).
+# GUI: run scripts/x11-allow.sh first. GPU: add -f compose.gpu.yaml (needs the NVIDIA Container Toolkit).
+# Jazzy services are optional and build on demand. Day-to-day, scripts/robotics-env.sh does the same without Compose.
 name: robotics
 
 x-common: &common
@@ -13,8 +12,11 @@ x-common: &common
   ipc: host
   stdin_open: true
   tty: true
+  devices: ["/dev/dri:/dev/dri"]
+  labels: { org.robotics.launcher: compose }
   environment: &common-env
     DISPLAY: ${DISPLAY:-}
+    QT_X11_NO_MITSHM: "1"
   volumes: &common-volumes
     - /tmp/.X11-unix:/tmp/.X11-unix:ro
     - ${ROBOTICS_WORKSPACE:-~/robotics/projects}:/workspace
@@ -33,8 +35,19 @@ services:
     image: robotics-ros-humble-gazebo:latest
     container_name: robotics-gazebo-sim
     volumes:
-      - *common-volumes
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - ${ROBOTICS_WORKSPACE:-~/robotics/projects}:/workspace
       - robotics-ign-cache:/home/dev/.ignition
+
+  nav:
+    <<: *common
+    profiles: [nav]
+    image: robotics-ros-humble-nav:latest
+    container_name: robotics-ros-humble-nav
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - ${ROBOTICS_WORKSPACE:-~/robotics/projects}:/workspace
+      - robotics-gazebo-classic-cache:/home/dev/.gazebo
 
   # --- Python simulators (no ROS) ---------------------------------------------------------
   mujoco:
@@ -90,4 +103,6 @@ services:
 
 volumes:
   robotics-ign-cache:
-    name: robotics-ign-cache   # shared with scripts/robotics-env.sh
+    name: robotics-ign-cache             # shared with scripts/robotics-env.sh
+  robotics-gazebo-classic-cache:
+    name: robotics-gazebo-classic-cache
