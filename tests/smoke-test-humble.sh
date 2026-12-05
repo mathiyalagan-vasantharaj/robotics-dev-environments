@@ -62,4 +62,15 @@ assert err < 0.01, f"max error {err}"
 print(f"PASS UR5 trajectory executed in Gazebo Fortress: max final error {err:.5f} rad")
 PY'
 cleanup; C=""
+
+echo "== robotics-ros-humble-nav"
+start robotics-ros-humble-nav-test robotics-ros-humble-nav:latest
+X 'for p in nav2_bringup slam_toolbox cartographer_ros robot_localization turtlebot3_gazebo gazebo_ros; do
+     ros2 pkg prefix "$p" >/dev/null 2>&1 || { echo "FAIL missing $p"; exit 1; }; done; echo "PASS packages present (Nav2, SLAM, Cartographer, TurtleBot3, gazebo_ros)"'
+X 'export GAZEBO_MODEL_DATABASE_URI=""; . /usr/share/gazebo/setup.sh
+   (timeout 60 ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py > /tmp/tb3.log 2>&1 &)
+   timeout 50 ros2 topic echo --once /odom nav_msgs/msg/Odometry > /tmp/odom.txt 2>&1 \
+     && echo "PASS TurtleBot3 simulated in Gazebo Classic (headless): /odom received" \
+     || { echo "FAIL no /odom"; tail -20 /tmp/tb3.log; exit 1; }'
+cleanup; C=""
 echo "ALL HUMBLE SMOKE TESTS PASSED"
