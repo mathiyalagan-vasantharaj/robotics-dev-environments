@@ -9,4 +9,3 @@ x-gpu: &gpu
 services:
   robotics-humble: *gpu
   px4-sitl: *gpu
-  gazebo-python: *gpu

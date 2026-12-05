@@ -10,10 +10,10 @@ export GIT_OPTIONAL_LOCKS=0
 ROOT="${ROBOTICS_ROOT:-$HOME/robotics}"
 LEGACY_REPO="${LEGACY_REPO:-$HOME/ros2-subject-containers}"
 LEGACY_HEAD="${LEGACY_HEAD:-d62e1b6}"
-LEGACY_IMAGES="${LEGACY_IMAGES:-neurobo_sims}"          # used by projects/isaac-sim-capture (its run.sh)
+LEGACY_IMAGES="${LEGACY_IMAGES:-}"
 LEGACY_CONTAINERS="${LEGACY_CONTAINERS:-}"
 MAIN_IMAGES="robotics-humble px4-sitl"                    # the two main environments
-EXTRA_IMAGES="robotics-ur5-bench robotics-gazebo-harmonic" # project-specific extras
+EXTRA_IMAGES=""
 ARCHIVE="${ROBOTICS_ARCHIVE:-$HOME/robotics-archive}"
 
 fail=0

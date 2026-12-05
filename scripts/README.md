@@ -2,8 +2,9 @@
 
 | Script | Purpose |
 |---|---|
-| `robotics-env.sh` | Launcher: `list`, `status`, `[--gpu] [-e VAR=value] <env> [command]`, `start`/`shell`/`stop <env>` for `robotics-humble` and `px4-sitl` (no Compose needed; `--help`) |
-| `build.sh` | Build `robotics-humble` and `px4-sitl` (default), single environments, or `all` (+ extras `ur5-benchmark`, `gazebo-python`); `TORCH_VARIANT=cpu\|none` for a smaller robotics-humble |
+| `robotics-env.sh` | Launcher: `list`, `status`, `[--gpu] [-e VAR=value] enter <env>`, `start`/`shell`/`stop`/`recreate <env>`, throw-away `<env> [command]` for `robotics-humble` and `px4-sitl` (no Compose needed; `--help`) |
+| `build.sh` | Build `robotics-humble:latest` and `px4-sitl:latest` (or one of them); `TORCH_VARIANT=cpu\|none` for a smaller robotics-humble |
+| `install-commands.sh` | Install `robotics`, `px4`, `robotics-stop`, `px4-stop` and `robotics-env` into `~/.local/bin` |
 | `build-jazzy.sh` | Optional: ROS 2 Jazzy images (not used on the reference machine) |
 | `env-check.sh` | Versions, GPU and display inside a container (installed as `env-check` in every image) |
 | `x11-allow.sh` | Allow containers running as your user to use the X11 display |

@@ -15,12 +15,16 @@ git clone https://github.com/mathiyalagan-vasantharaj/robotics-dev-environments.
 cd ~/robotics/environments/robotics-dev-environments
 scripts/build.sh                                  # robotics-humble + px4-sitl (~30 min, ~16 GB)
 TORCH_VARIANT=cpu scripts/build.sh robotics-humble   # smaller variant (or none)
-ln -s "$PWD/scripts/robotics-env.sh" ~/.local/bin/robotics-env
+scripts/install-commands.sh                       # robotics, px4, robotics-stop, px4-stop, robotics-env
 ```
 Images are built with your UID/GID so bind-mounted files stay yours.
 
 ## 3. Start, use, stop
 ```bash
+robotics / px4                                # start if needed + open a shell (exit keeps it running)
+robotics-stop / px4-stop                      # stop
+robotics-env recreate robotics-humble         # after rebuilding the image (or changing --gpu/display settings)
+# the full launcher:
 scripts/x11-allow.sh                          # once per login, before GUI programs
 robotics-env robotics-humble                  # interactive shell, removed on exit
 robotics-env start robotics-humble            # background; then:
@@ -58,11 +62,11 @@ Isaac Sim with ROS 2: [isaac-sim-ros2.md](isaac-sim-ros2.md). PX4 details: [px4.
 
 ## 5. Safe updates
 1. Work on a branch; edit the Dockerfile.
-2. `scripts/build.sh <env>` (the old image keeps its dated tag), then `tests/smoke-test-robotics-humble.sh` or
+2. Optional rollback point: `docker tag robotics-humble:latest robotics-humble:previous`.
+3. `scripts/build.sh <env>`, `robotics-env recreate <env>`, then `tests/smoke-test-robotics-humble.sh` or
    `tests/smoke-test-px4-sitl.sh`.
-3. If something breaks: `docker tag robotics-humble:humble-<old date> robotics-humble:latest`.
-4. Remove old dated tags explicitly (`docker rmi robotics-humble:humble-<date>`). Never `docker system prune` on a
-   machine with other projects.
+4. If something breaks: `docker tag robotics-humble:previous robotics-humble:latest` and recreate; otherwise
+   `docker rmi robotics-humble:previous`. Never `docker system prune` on a machine with other projects.
 - PX4 version change: check `docs/en/middleware/uxrce_dds.md` of the new version, update `XRCE_AGENT_VERSION`, run
   `~/robotics/workspaces/px4_ros2_ws/sync-px4-msgs.sh`, rebuild px4_msgs.
 

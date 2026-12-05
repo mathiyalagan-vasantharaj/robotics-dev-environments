@@ -17,7 +17,7 @@ x-common: &common
   init: true
   network_mode: host          # ROS 2 discovery on loopback (ROS_LOCALHOST_ONLY=1), MAVLink, XRCE agent
   ipc: host                   # Fast DDS shared-memory transport between the containers and native Isaac Sim
-  restart: "no"
+  restart: "no"              # on demand. Use Compose OR the robotics/px4 commands, not both (same container names)
   stdin_open: true
   tty: true
   command: ["sleep", "infinity"]
@@ -61,25 +61,6 @@ services:
       - robotics-gz-cache:/home/dev/.gz
       - robotics-ccache:/home/dev/.ccache
 
-  # --- extras (project-specific, not daily environments) ----------------------------------------
-  ur5-benchmark:
-    <<: *common
-    profiles: [ur5-benchmark]
-    image: robotics-ur5-bench:latest
-    build: { context: ., dockerfile: extras/ur5-bench/Dockerfile }
-    container_name: robotics-ur5-benchmark
-    network_mode: none
-    ipc: private
-    volumes:
-      - {type: bind, source: "${ROBOTICS_WORKSPACE:-../../projects/ur5-multi-simulator-benchmark}", target: /workspace, bind: {create_host_path: false}}
-
-  gazebo-python:
-    <<: *common
-    profiles: [gazebo-python]
-    image: robotics-gazebo-harmonic:latest
-    build: { context: ., dockerfile: extras/gazebo-harmonic/Dockerfile }
-    container_name: robotics-gazebo-python
-    volumes: [*x11, *workspace]
 
 volumes:   # fixed names, shared with scripts/robotics-env.sh
   robotics-ign-cache: { name: robotics-ign-cache }

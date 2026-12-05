@@ -37,9 +37,9 @@ workspaces from `~/robotics/workspaces` (`/workspaces`).
 - **Isaac Sim** stays native: it is a 20+ GB install that works, ships its own Humble bridge (Fast DDS 2.6.10, the same
   series as the containers) and needs the GPU directly.
 
-Extras (not daily environments, not built by default): `robotics-ur5-bench` (the UR5 benchmark runner pinned to the
-exact Python 3.11 / numpy 2 package set the published results used) and `robotics-gazebo-harmonic` (Harmonic Python API
-for the benchmark's Gazebo adapter, mirrors the benchmark CI).
+There are no other images: the former extras (`robotics-ur5-bench`, `robotics-gazebo-harmonic`) were removed. The UR5
+benchmark's CI installs its own simulators; locally, MuJoCo/PyBullet runs happen in `robotics-humble` and the Harmonic
+Python API (`gz.sim8`) is available in `px4-sitl`.
 
 ## Networking (ROS 2 between host, containers and Isaac Sim)
 | Setting | Value | Why |
@@ -71,8 +71,10 @@ Multi-machine ROS 2: `robotics-env -e ROS_LOCALHOST_ONLY=0 -e PX4_PARAM_UXRCE_DD
 | PX4 source / build | host `~/PX4-Autopilot` → `/px4`; container build output in volume `robotics-px4-build` (host `build/` untouched) |
 | Caches | volumes `robotics-ign-cache`, `robotics-gazebo-classic-cache`, `robotics-gz-cache`, `robotics-ccache` |
 
-Containers run as your UID/GID, so files they create are yours. They are started with `--rm`: stopping one deletes only
-the container, never data.
+Containers run as your UID/GID, so files they create are yours. Each environment has one persistent container
+(`robotics-humble`, `px4-sitl`): `exit` leaves it running, `robotics-stop`/`px4-stop` stop it, and
+`robotics-env recreate <env>` replaces it after an image rebuild. Data lives in the mounts and volumes, not in the
+container.
 
 ## Hardware budget (RTX 4050 6 GB, 40 GB RAM)
 - Measured: headless Isaac Sim + ROS 2 bridge ≈ 1.8 GB VRAM; PyTorch idle CUDA context ≈ 0.1-0.5 GB.

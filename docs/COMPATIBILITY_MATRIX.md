@@ -30,4 +30,5 @@
 | Isaac Sim → robotics-humble (`tests/smoke-test-isaac-ros2.sh`) | PASS: `/clock` received; 1.8 GB VRAM |
 | GUI (X11, Mesa on the integrated GPU) | RViz2 (OpenGL 4.6), Gazebo Fortress, Gazebo Harmonic, Gazebo Classic windows open |
 | CUDA in robotics-humble without the NVIDIA Container Toolkit (`--gpu`) | PASS: `torch.cuda.is_available()`, matmul on the RTX 4050 |
+| Short commands `robotics`, `px4`, `robotics-stop`, `px4-stop` | create/start/enter/stop both persistent containers: PASS |
 | Not tested | OpenGL on the NVIDIA GPU in containers (needs the toolkit), MoveIt planning pipeline, Nav2 navigation run, real hardware |

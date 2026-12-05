@@ -21,6 +21,11 @@ All notable changes to this project are documented here. Format: [Keep a Changel
   `workstation-layout.md` and `compatibility-matrix.md`; legacy `environments/humble/ros_adv|ros_sim` Dockerfiles removed
   (still in Git history and in the `ros2-subject-containers` repository).
 
+### Changed: exactly two images and two persistent containers
+- Removed `extras/` (ur5-bench, gazebo-harmonic) and dated image tags; `scripts/build.sh` builds only `:latest`.
+- `robotics-env enter|start` keep one persistent container per environment; `recreate` replaces it; `status` lists stopped ones.
+- `scripts/install-commands.sh`: `robotics`, `px4`, `robotics-stop`, `px4-stop` (GPU, X11, mounts configured).
+
 ### Added
 - `tests/smoke-test-px4-sitl.sh` (build, x500 takeoff, ROS 2 across containers), `tests/smoke-test-isaac-ros2.sh`.
 

@@ -13,13 +13,16 @@ bridge packages; everything else fits in `robotics-humble`. Details: [docs/ARCHI
 
 ## Quick start
 ```bash
-scripts/build.sh                                   # build both environments
-ln -s "$PWD/scripts/robotics-env.sh" ~/.local/bin/robotics-env
-scripts/x11-allow.sh                               # once per login, for GUIs
-robotics-env robotics-humble                       # shell: ~/robotics/projects at /workspace, ~/robotics/workspaces at /workspaces
-robotics-env start px4-sitl && robotics-env shell px4-sitl    # PX4 source at /px4
-robotics-env stop all
+scripts/build.sh                 # build both images: robotics-humble:latest, px4-sitl:latest
+scripts/install-commands.sh      # installs robotics, px4, robotics-stop, px4-stop, robotics-env into ~/.local/bin
+
+robotics                         # start robotics-humble if needed, open a shell (exit leaves it running)
+px4                              # start px4-sitl if needed, open a shell (PX4 source at /px4)
+robotics-stop                    # stop robotics-humble (container kept)
+px4-stop                         # stop px4-sitl
 ```
+Both environments mount `~/robotics/projects` at `/workspace` and `~/robotics/workspaces` at `/workspaces`, use the X11
+display, `/dev/dri`, the NVIDIA GPU (CUDA) and the host network. After rebuilding an image: `robotics-env recreate <env>`.
 Docker Compose works too (`docker-compose.yml`, GPU override `docker-compose.gpu.yml`).
 
 ## Documentation
@@ -36,7 +39,6 @@ Docker Compose works too (`docker-compose.yml`, GPU override `docker-compose.gpu
 ```
 robotics-humble/   Dockerfile, pip constraints + requirements, colcon defaults, TurtleBot3 .repos
 px4-sitl/          Dockerfile, PX4 Python requirements, pip constraints
-extras/            ur5-bench (pinned UR5 benchmark runner), gazebo-harmonic (Harmonic Python API, no ROS)
 jazzy/             optional future ROS 2 Jazzy images (not built)
 scripts/           robotics-env launcher, build.sh, env-check, x11-allow, workstation-check
 tests/             smoke tests: robotics-humble, px4-sitl, Isaac Sim ROS 2; Dockerfile check
