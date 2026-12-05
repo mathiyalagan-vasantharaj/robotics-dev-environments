@@ -10,16 +10,17 @@ export GIT_OPTIONAL_LOCKS=0
 ROOT="${ROBOTICS_ROOT:-$HOME/robotics}"
 LEGACY_REPO="${LEGACY_REPO:-$HOME/ros2-subject-containers}"
 LEGACY_HEAD="${LEGACY_HEAD:-d62e1b6}"
-LEGACY_IMAGES="${LEGACY_IMAGES:-ros_adv_humble ros_sim_humble ros_sim_humble_ur_ready ros_sim_humble_ur_gz_ready ros_sim_humble_ur5_path_planning_final slamn1-img}"
-LEGACY_CONTAINERS="${LEGACY_CONTAINERS:-ros_adv_container ros_sim_container slamn1}"
-ROBOTICS_IMAGES="robotics-python-base robotics-mujoco robotics-pybullet robotics-ur5-bench robotics-gazebo-harmonic robotics-ros-humble-base robotics-ros-humble-gazebo"
+LEGACY_IMAGES="${LEGACY_IMAGES:-slamn1-img neurobo_sims}"
+LEGACY_CONTAINERS="${LEGACY_CONTAINERS:-slamn1}"
+ROBOTICS_IMAGES="robotics-ros-humble-base robotics-ros-humble-gazebo robotics-ros-humble-nav robotics-python-base robotics-mujoco robotics-pybullet robotics-gazebo-harmonic robotics-ur5-bench robotics-vision-rl"
+ARCHIVE="${ROBOTICS_ARCHIVE:-$HOME/robotics-archive}"
 
 fail=0
 ok()   { printf '  OK    %s\n' "$*"; }
 warn() { printf '  WARN  %s\n' "$*"; }
 bad()  { printf '  FAIL  %s\n' "$*"; fail=1; }
 
-echo "== Legacy Humble environment (must be unchanged)"
+echo "== Kept project environments and frozen checkout (must be unchanged)"
 for i in $LEGACY_IMAGES; do
   if docker image inspect "$i" >/dev/null 2>&1; then ok "image $i"; else bad "image $i missing"; fi
 done
@@ -49,8 +50,8 @@ for i in $ROBOTICS_IMAGES; do
     warn "$i:latest not built (see README for the build script)"
   fi
 done
-left=$(docker ps -a --filter name=robotics- --format '{{.Names}} ({{.Status}})')
-if [ -z "$left" ]; then ok "no leftover robotics-* containers"; else warn "robotics-* containers present: $left"; fi
+left=$(docker ps -a --filter label=org.robotics.launcher --format '{{.Names}} ({{.Status}})')
+if [ -z "$left" ]; then ok "no robotics-env containers running"; else warn "robotics-env containers present: $left"; fi
 
 echo "== Workspace links in $ROOT"
 while IFS= read -r -d '' l; do
@@ -66,6 +67,12 @@ while IFS= read -r -d '' g; do
   msg="${r#"$ROOT"/}: branch $br, ${sync:-no upstream}, $dirty uncommitted"
   if [ "$dirty" -eq 0 ]; then ok "$msg"; else warn "$msg"; fi
 done < <(find "$ROOT/environments" "$ROOT/projects" -maxdepth 2 -name .git -print0 2>/dev/null | sort -z)
+
+echo "== Archives in $ARCHIVE"
+while IFS= read -r -d '' s; do
+  d=$(dirname "$s")
+  if (cd "$d" && sha256sum -c --quiet SHA256SUMS >/dev/null 2>&1); then ok "${d#"$ARCHIVE"/}: $(wc -l < "$s") files, checksums verified"; else bad "${d#"$ARCHIVE"/}: checksum mismatch"; fi
+done < <(find "$ARCHIVE" -maxdepth 2 -name SHA256SUMS -print0 2>/dev/null | sort -z)
 
 echo "== Disk"
 avail=$(df -BG --output=avail "$HOME" | tail -1 | tr -dc 0-9)

@@ -3,17 +3,18 @@
 ROS 2 Humble is the locally maintained ROS distribution. This folder holds the **new reusable images** and,
 separately, the **legacy frozen setup**.
 
-## New reusable images (built and smoke-tested 2026-12-04)
+## Reusable images (built and smoke-tested 2026-12-05)
 
 | Image | Dockerfile | Contents |
 |---|---|---|
-| `robotics-ros-humble-base` | [`ros-base/`](ros-base/) | ROS 2 Humble, MoveIt 2, ros2_control, UR description / MoveIt config, cv_bridge, OpenCV; Nav2 / SLAM with `--build-arg WITH_NAV=1` |
-| `robotics-ros-humble-gazebo` | [`gazebo/`](gazebo/) | + Gazebo **Fortress** 6.18 (`ros_gz`), `ign_ros2_control`, `ur_simulation_gz` |
+| `robotics-ros-humble-base` | [`ros-base/`](ros-base/) | ROS 2 Humble, MoveIt 2, ros2_control, UR description / MoveIt config, cv_bridge, OpenCV; Nav2 packages without a simulator with `--build-arg WITH_NAV=1` (usually use `robotics-ros-humble-nav`) |
+| `robotics-ros-humble-gazebo` | [`gazebo/`](gazebo/) | + Gazebo **Fortress** 6.18 (`ros_gz`), `ign_ros2_control`, `ur_simulation_gz`, PyBullet 3.2.7 |
+| `robotics-ros-humble-nav` | [`nav/`](nav/) | + Nav2, SLAM Toolbox, Cartographer, robot_localization, TurtleBot3, Gazebo **Classic** 11 (`gazebo_ros_pkgs`); `TURTLEBOT3_MODEL=burger` |
 
 - Rules: non-root user `dev` (host UID), `ROS_DOMAIN_ID=43`, `ROS_LOCALHOST_ONLY=1` (legacy containers use 30/31), not privileged.
 - Colcon output goes to `build-humble/`, `install-humble/`, `log-humble/` (`COLCON_DEFAULTS_FILE`).
 - Build: `../../scripts/build-humble.sh` (images 2.7 GB and 3.5 GB, layers shared). Test: `../../tests/smoke-test-humble.sh`.
-- Tested: packages, UR5 URDF, pub/sub on domain 43, Fortress headless, UR5 in Fortress with `ros2_control` executing a trajectory (final error < 1e-5 rad).
+- Tested: packages, UR5 URDF, pub/sub on domain 43, Fortress headless, UR5 in Fortress with `ros2_control` executing a trajectory (final error < 1e-5 rad); `nav`: TurtleBot3 world in Gazebo Classic publishes `/odom` (headless).
 - Fortress is the Gazebo release paired with Humble. It has no Python API, so the benchmark's Python Gazebo adapter uses `robotics-gazebo-harmonic` (Ubuntu 22.04, gz-sim 8, no ROS).
 
 ```bash
@@ -30,7 +31,9 @@ These files are the original ROS 2 Humble Docker setup, moved here unchanged wit
 | `ros_adv/` | `ros_adv_humble` | `ros_adv_container` | 30 | Humble desktop, Gazebo Classic 11, Nav2, slam_toolbox, Cartographer, robot_localization |
 | `ros_sim/` | `ros_sim_humble` | `ros_sim_container` | 31 | Humble desktop, Gazebo Classic 11, MoveIt 2, ros2_control, PyBullet |
 
-## ⚠️ Status: frozen
+## ⚠️ Status: frozen, images retired on the reference machine
+
+- On the reference machine the images and containers built from these folders were retired on 2026-12-05 after a backup of their containers. Replacements: `ros_sim` → `robotics-ros-humble-gazebo`, `ros_adv` → `robotics-ros-humble-nav`.
 
 - This environment is kept as is: not upgraded, migrated or rebuilt. The scripts are kept
   unchanged, for reference and history only.

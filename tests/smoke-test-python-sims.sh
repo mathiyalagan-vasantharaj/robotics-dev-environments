@@ -54,4 +54,10 @@ f = TestFixture("/tmp/w.sdf"); f.on_post_update(post); f.finalize(); f.server().
 assert len(z) == 2000 and 0.05 < z[-1] < 0.2, (len(z), z[-1])
 print(f"PASS gazebo harmonic (gz-sim 8, DART): box settled at z={z[-1]:.3f} after 2000 steps")
 PY'
+if docker image inspect robotics-vision-rl:latest >/dev/null 2>&1; then
+docker run --rm --network none robotics-vision-rl:latest python3 -c '
+import cv2, torch, gymnasium as gym, stable_baselines3 as sb3
+m = sb3.PPO("MlpPolicy", gym.make("CartPole-v1"), n_steps=64, batch_size=32, verbose=0); m.learn(128)
+print(f"PASS vision-rl: opencv {cv2.__version__}, torch {torch.__version__}, gymnasium {gym.__version__}, sb3 {sb3.__version__} (PPO smoke run)")'
+fi
 echo "ALL SMOKE TESTS PASSED"

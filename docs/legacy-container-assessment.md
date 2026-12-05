@@ -1,5 +1,7 @@
 # Legacy container assessment (2026-12-04)
 
+> **Status 2026-12-05:** on the reference machine these containers were backed up (writable-layer user files, package lists, run configuration) and retired; replacements are `robotics-ros-humble-gazebo` and `robotics-ros-humble-nav`. This assessment is kept as the record of why.
+
 Method: read-only metadata (`docker image inspect`, `docker history`, `docker inspect`, `docker ps --size`) and the Dockerfiles. No legacy container was started and no legacy image was run.
 
 ## Images
